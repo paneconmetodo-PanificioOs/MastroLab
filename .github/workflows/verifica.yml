@@ -29,3 +29,7 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://ttpqvheymzmnlxapmnbc.supabase.co
           EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_HHnbWEUpwJEgZkKBN9U2dA_jY93iDyv
+      - name: Controllo app installabile (manifesto e icone nella build)
+        run: |
+          test -f dist/manifest.json && test -f dist/icon-192.png && test -f dist/icon-512.png && test -f dist/icon-maskable-512.png
+          grep -q 'rel="manifest"' dist/index.html

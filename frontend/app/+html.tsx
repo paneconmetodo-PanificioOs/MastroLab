@@ -12,6 +12,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content="#F59E0B" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#14171C" media="(prefers-color-scheme: dark)" />
         <meta name="color-scheme" content="light dark" />
+        <link rel="manifest" href="/MastroLab/manifest.json" />
+        <link rel="apple-touch-icon" href="/MastroLab/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="MastroLab" />
