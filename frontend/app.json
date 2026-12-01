@@ -43,7 +43,7 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "baseUrl": "/PanificioOs"
+      "baseUrl": "/MastroLab"
     }
   }
 }

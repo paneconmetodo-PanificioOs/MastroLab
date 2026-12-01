@@ -2,7 +2,7 @@
 
 Gli script in `migrations/` vanno eseguiti **in ordine** nel SQL Editor di Supabase quando crei un progetto nuovo.
 
-| Script | Contenuto | Sul progetto «PanificioOs» |
+| Script | Contenuto | Sul progetto «MastroLab» |
 |---|---|---|
 | `0001_base.sql` | Laboratori, membri e ruoli, regole di sicurezza (pgcrypto nello schema `extensions`) | applicato |
 | `0002_registri_haccp.sql` | Registri HACCP non modificabili, con impronte di controllo | applicato |

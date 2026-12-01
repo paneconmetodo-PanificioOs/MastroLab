@@ -3,8 +3,8 @@
 Il codice è pronto, ma funziona solo se Supabase conosce gli indirizzi a cui rimandare l'utente.
 
 ## Configurazione (Supabase → Authentication → URL Configuration)
-- **Site URL:** `https://paneconmetodo-panificioos.github.io/PanificioOs/` (poi il tuo dominio, quando lo avrai).
-- **Redirect URLs:** aggiungi anche `https://paneconmetodo-panificioos.github.io/PanificioOs/` e, per le prove sul tuo PC, `http://localhost:8081`.
+- **Site URL:** `https://paneconmetodo-panificioos.github.io/MastroLab/` (poi il tuo dominio, quando lo avrai).
+- **Redirect URLs:** aggiungi anche `https://paneconmetodo-panificioos.github.io/MastroLab/` e, per le prove sul tuo PC, `http://localhost:8081`.
 - Per i clienti veri imposta anche un mittente email tuo (Authentication → SMTP): il mittente predefinito è pensato per le prove.
 
 ## Prova completa (la fai tu, serve un'email vera)
