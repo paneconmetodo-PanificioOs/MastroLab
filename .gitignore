@@ -1,0 +1,30 @@
+# Dipendenze e build
+node_modules/
+dist/
+web-build/
+.expo/
+.expo-shared/
+.metro-cache/
+.metro-health-check*
+*.tsbuildinfo
+
+# Chiavi e configurazioni locali (si parte da frontend/.env.example)
+.env
+.env.*
+!.env.example
+
+# Sistema e strumenti
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.pem
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# File generati dai test
+frontend/tests/.build/
