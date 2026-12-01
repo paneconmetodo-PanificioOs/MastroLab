@@ -172,7 +172,9 @@ function LotForm({ operator, onClose, onSubmit }: { operator: string; onClose: (
   </FormSheet>;
 }
 
-function BatchForm({ recipes, operator, onClose, onSubmit }: { recipes: Recipe[]; operator: string; onClose: () => void; onSubmit: Submit }) {
+function BatchForm({ recipes: allRecipes, operator, onClose, onSubmit }: { recipes: Recipe[]; operator: string; onClose: () => void; onSubmit: Submit }) {
+  // Le ricette di lievito (Pasta Madre, Licoli) non vanno in forno: seguono solo i rinfreschi.
+  const recipes = allRecipes.filter((item) => !item.starter);
   const [recipeId, setRecipeId] = useState(recipes[0]?.id ?? "");
   const [quantity, setQuantity] = useState("");
   const [minutes, setMinutes] = useState("");

@@ -17,6 +17,8 @@ export type Recipe = {
   stageMinutes?: Partial<Record<ProductionStage, number>>;
   /** Possibili tracce di allergeni per contaminazione crociata (decise dal responsabile). */
   traces?: string[];
+  /** Ricetta di lievito (Pasta Madre o Licoli): non va in forno, segue solo i rinfreschi ogni `everyDays` giorni. */
+  starter?: { type: StarterType; everyDays: number };
 };
 
 export type HandoverNote = { id: string; shift: Shift; priority: Priority; text: string; time: string; operator?: string; at?: string };

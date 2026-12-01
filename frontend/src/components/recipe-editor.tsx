@@ -3,9 +3,10 @@ import { useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { IconButton } from "@/src/components/mastrolab-ui";
-import { Ingredient, ProductionStage, Recipe } from "@/src/mastrolab-data";
+import { Ingredient, ProductionStage, Recipe, StarterType, starterLabel, starterTypes } from "@/src/mastrolab-data";
 import { useTheme } from "@/src/theme";
 import { analyzeRecipe, ingredientAllergens } from "@/src/utils/recipe-math";
+import { MAX_STARTER_DAYS, parseEveryDays, planLabel, starterPresets } from "@/src/utils/starter-schedule";
 import { createSubmitGuard } from "@/src/utils/submit-guard";
 
 // I 14 allergeni dell'Allegato II del Reg. UE 1169/2011.
@@ -41,6 +42,11 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
   const [method, setMethod] = useState(recipe?.method ?? "");
   const [rows, setRows] = useState<Row[]>(recipe ? recipe.ingredients.map(toRow) : [{ ...emptyRow(), name: "Farina", pct: "100", allergens: ["GLUTINE"] }, { ...emptyRow(), name: "Acqua" }, { ...emptyRow(), name: "Sale" }]);
   const [traces, setTraces] = useState<string[]>(recipe?.traces ?? []);
+  const [isStarter, setIsStarter] = useState(!!recipe?.starter);
+  const [starterType, setStarterType] = useState<StarterType>(recipe?.starter?.type ?? "Licoli");
+  const [everyDays, setEveryDays] = useState<number>(recipe?.starter?.everyDays ?? 1);
+  const [customDays, setCustomDays] = useState(recipe?.starter && !starterPresets.some((item) => item.days === recipe.starter?.everyDays) ? String(recipe.starter.everyDays) : "");
+  const [customOn, setCustomOn] = useState(!!recipe?.starter && !starterPresets.some((item) => item.days === recipe.starter?.everyDays));
   const [openRow, setOpenRow] = useState<number | null>(null);
   const [minutes, setMinutes] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
@@ -83,7 +89,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
     const result = analyzeRecipe(ingredients);
     if (!result.flourOk) return setError(`La farina totale (compresa quella dei prefermenti) è ${fmt(result.flourTotal)}%: deve fare 100%. Ripartisci il 100 tra le farine.`);
     const stageMinutes: Partial<Record<ProductionStage, number>> = {};
-    for (const { stage, label } of timedStages) {
+    for (const { stage, label } of isStarter ? [] : timedStages) {
       const text = (minutes[stage] ?? "").trim();
       if (text === "") continue;
       const value = parseNum(text);
@@ -92,6 +98,12 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
     }
     const lossValue = loss.trim() === "" ? 0 : parseNum(loss);
     if (Number.isNaN(lossValue) || lossValue < 0 || lossValue > 60) return setError("Il calo di cottura deve essere tra 0 e 60 %.");
+    let starterPlan: { type: StarterType; everyDays: number } | undefined;
+    if (isStarter) {
+      const days = customOn ? parseEveryDays(customDays) : everyDays;
+      if (days === null) return setError(`Ogni quanti giorni rinfrescare: inserisci un numero intero da 1 a ${MAX_STARTER_DAYS}.`);
+      starterPlan = { type: starterType, everyDays: days };
+    }
     onSave({
       id: recipe?.id ?? idRef.current,
       name: name.trim(),
@@ -104,6 +116,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
       accent: recipe?.accent ?? accents[Math.max(categoryOptions.indexOf(category), 0) % accents.length],
       ...(Object.keys(stageMinutes).length > 0 ? { stageMinutes } : {}),
       ...(traces.length > 0 ? { traces } : {}),
+      ...(starterPlan ? { starter: starterPlan } : {}),
     });
   };
 
@@ -136,9 +149,35 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
             <Text style={[styles.label, { color: colors.muted }]}>CATEGORIA</Text>
             <View style={[styles.chips, { marginBottom: 12 }]}>{categoryOptions.map((option) => chip(option, option, category === option, () => setCategory(option)))}</View>
             {field("RESA", yieldText, setYieldText, { placeholder: "Es. 30 filoni da 500 g" })}
-            {field("CALO DI COTTURA (%)", loss, setLoss, { placeholder: "Es. 12", numeric: true })}
+            {!isStarter ? field("CALO DI COTTURA (%)", loss, setLoss, { placeholder: "Es. 12", numeric: true }) : null}
             {field("METODO", method, setMethod, { placeholder: "Es. Impasto diretto · 24°C · Puntata 90 min" })}
 
+            <Text style={[styles.label, { color: colors.muted, marginTop: 4 }]}>LIEVITO MADRE O LICOLI</Text>
+            <View style={[styles.chips, { marginBottom: 8 }]}>
+              {chip("starter-off", "Ricetta normale (va in produzione)", !isStarter, () => setIsStarter(false))}
+              {chip("starter-on", "Solo rinfreschi (non va in forno)", isStarter, () => { setIsStarter(true); if (category !== "Lievito madre") setCategory("Lievito madre"); })}
+            </View>
+            {isStarter ? (
+              <View testID="recipe-starter" style={{ marginBottom: 12 }}>
+                <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginBottom: 8 }}>Questa ricetta non compare tra gli impasti da produrre. In «Da fare adesso» compare il promemoria del rinfresco quando è il momento.</Text>
+                <Text style={[styles.label, { color: colors.muted }]}>TIPO DI LIEVITO</Text>
+                <View style={[styles.chips, { marginBottom: 10 }]}>{starterTypes.map((type) => chip(`st-${type}`, starterLabel(type), starterType === type, () => setStarterType(type)))}</View>
+                <Text style={[styles.label, { color: colors.muted }]}>RINFRESCARE</Text>
+                <View style={[styles.chips, { marginBottom: 8 }]}>
+                  {starterPresets.map((item) => chip(`sd-${item.days}`, item.label, !customOn && everyDays === item.days, () => { setCustomOn(false); setEveryDays(item.days); }))}
+                  {chip("sd-custom", "Personalizzato", customOn, () => setCustomOn(true))}
+                </View>
+                {customOn ? (
+                  <View style={{ marginBottom: 4 }}>
+                    <Text style={[styles.label, { color: colors.muted }]}>OGNI QUANTI GIORNI</Text>
+                    <TextInput testID="starter-custom-days" value={customDays} onChangeText={setCustomDays} placeholder={`Es. 3 (da 1 a ${MAX_STARTER_DAYS})`} placeholderTextColor={colors.muted} keyboardType="number-pad" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                  </View>
+                ) : null}
+                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{(customOn ? parseEveryDays(customDays) : everyDays) ? `Frequenza scelta: ${planLabel((customOn ? parseEveryDays(customDays) : everyDays) as number)}` : "Inserisci ogni quanti giorni."}</Text>
+              </View>
+            ) : null}
+
+            {!isStarter ? (<>
             <Text style={[styles.label, { color: colors.muted, marginTop: 4 }]}>TEMPI STANDARD (minuti, facoltativi)</Text>
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginBottom: 8 }}>Usati dai promemoria della lavagna di produzione. Se lasci vuoto vale un tempo generico.</Text>
             <View style={[styles.chips, { marginBottom: 14 }]}>
@@ -149,6 +188,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
                 </View>
               ))}
             </View>
+            </>) : null}
 
             <Text style={[styles.label, { color: colors.muted, marginTop: 4 }]}>INGREDIENTI · percentuale rispetto alla farina</Text>
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginBottom: 8 }}>La farina totale vale 100, compresa quella contenuta nei prefermenti. Per un prefermento (biga, poolish, licoli, pasta madre) apri «Dettagli» e indica la sua idratazione.</Text>

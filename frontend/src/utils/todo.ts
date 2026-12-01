@@ -1,9 +1,10 @@
-import type { Batch, StockItem, TempLog } from "@/src/mastrolab-data";
+import type { Batch, Feeding, Recipe, StockItem, TempLog } from "@/src/mastrolab-data";
+import { starterTodo } from "@/src/utils/starter-schedule";
 import type { AreaStatus } from "@/src/utils/haccp-status";
 import { expiryState } from "@/src/utils/stock";
 
-export type TodoTarget = "temp" | "haccp" | "production";
-export type TodoItem = { id: string; icon: "thermometer-outline" | "alert-circle-outline" | "timer-outline" | "checkmark-done-outline" | "cube-outline"; text: string; urgent: boolean; target: TodoTarget };
+export type TodoTarget = "temp" | "haccp" | "production" | "feeding-licoli" | "feeding-madre";
+export type TodoItem = { id: string; icon: "thermometer-outline" | "alert-circle-outline" | "timer-outline" | "checkmark-done-outline" | "cube-outline" | "flask-outline"; text: string; urgent: boolean; target: TodoTarget };
 
 const min = (ms: number) => Math.round(ms / 60000);
 
@@ -12,7 +13,7 @@ const min = (ms: number) => Math.round(ms / 60000);
  * fasi di lavorazione scadute o in scadenza, lotti sfornati da chiudere, scorte e scadenze.
  * Solo dati realmente registrati: nessuna stima.
  */
-export function buildTodo(input: { areas: AreaStatus[]; batches: Batch[]; stock: StockItem[]; now?: number }): TodoItem[] {
+export function buildTodo(input: { areas: AreaStatus[]; batches: Batch[]; stock: StockItem[]; recipes?: Recipe[]; feedings?: Feeding[]; now?: number }): TodoItem[] {
   const now = input.now ?? Date.now();
   const items: TodoItem[] = [];
 
@@ -48,6 +49,8 @@ export function buildTodo(input: { areas: AreaStatus[]; batches: Batch[]; stock:
     else if (state === "soon") items.push({ id: `soon-${item.id}`, icon: "cube-outline", text: `In scadenza: ${item.name} (lotto ${item.lot}, ${item.expiry})`, urgent: false, target: "haccp" });
     if (item.qty < item.min) items.push({ id: `low-${item.id}`, icon: "cube-outline", text: `Da riordinare: ${item.name} (${item.qty} ${item.unit}, minimo ${item.min})`, urgent: false, target: "haccp" });
   }
+
+  items.push(...starterTodo({ recipes: input.recipes ?? [], feedings: input.feedings ?? [] }, now));
 
   return items.sort((a, b) => Number(b.urgent) - Number(a.urgent));
 }

@@ -97,7 +97,7 @@ function LoginScreen() {
   };
 
   const titles = { login: "Accedi al laboratorio", signup: "Crea il tuo account", reset: "Recupera la password" };
-  const subtitles = { login: "Entra con le credenziali del tuo laboratorio.", signup: "Poi potrai registrare il tuo laboratorio.", reset: "Ti inviamo un'email con il link per sceglierne una nuova." };
+  const subtitles = { login: "Entra con le credenziali del tuo laboratorio.", signup: "Al passo dopo scegli: registrare il tuo laboratorio oppure entrare in uno esistente con il codice di invito.", reset: "Ti inviamo un'email con il link per sceglierne una nuova." };
 
   return (
     <Shell title={titles[mode]} subtitle={subtitles[mode]}>
@@ -189,6 +189,16 @@ function CreateTenantScreen() {
       title={mode === "create" ? "Registra il tuo laboratorio" : "Entra nel laboratorio"}
       subtitle={mode === "create" ? "Sarai l'amministratore: potrai poi invitare colleghi e impostare operatori, celle e ricette." : "Usa il codice che ti ha dato l'amministratore del laboratorio."}
     >
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
+        {(["create", "join"] as const).map((value) => {
+          const active = mode === value;
+          return (
+            <Pressable key={value} testID={`tenant-mode-${value}`} accessibilityRole="button" onPress={() => { setMode(value); setError(null); }} style={{ flex: 1, minHeight: 56, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.action : colors.border }}>
+              <Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontWeight: "800", fontSize: 13, textAlign: "center" }}>{value === "create" ? "Nuovo laboratorio" : "Ho un codice di invito"}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       {mode === "create" ? (
         <Field testID="tenant-name" label="NOME DEL LABORATORIO" value={name} onChangeText={setName} autoComplete="off" />
       ) : (
@@ -197,9 +207,6 @@ function CreateTenantScreen() {
       <Field testID="tenant-display-name" label="IL TUO NOME" value={displayName} onChangeText={setDisplayName} autoComplete="name" />
       <Message error={error} info={null} />
       <PrimaryButton testID="tenant-submit" label={mode === "create" ? "Crea laboratorio" : "Entra"} onPress={() => void submit()} busy={busy} />
-      <Pressable testID="tenant-toggle" onPress={() => { setMode(mode === "create" ? "join" : "create"); setError(null); }} style={styles.link}>
-        <Text style={{ color: colors.brand, fontWeight: "800", fontSize: 13 }}>{mode === "create" ? "Ho un codice di invito" : "Voglio registrare un nuovo laboratorio"}</Text>
-      </Pressable>
       <Pressable onPress={() => void signOut()} style={styles.link}><Text style={{ color: colors.muted, fontWeight: "800", fontSize: 13 }}>Esci</Text></Pressable>
     </Shell>
   );
