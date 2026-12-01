@@ -31,5 +31,6 @@ jobs:
           EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_HHnbWEUpwJEgZkKBN9U2dA_jY93iDyv
       - name: Controllo app installabile (manifesto e icone nella build)
         run: |
-          test -f dist/manifest.json && test -f dist/icon-192.png && test -f dist/icon-512.png && test -f dist/icon-maskable-512.png
-          grep -q 'rel="manifest"' dist/index.html
+          ls dist | head -30
+          for f in manifest.json icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do test -f dist/$f || { echo "MANCA dist/$f"; exit 1; }; done
+          grep -o '<link[^>]*manifest[^>]*>' dist/index.html || { echo "link al manifesto assente in index.html"; exit 1; }
