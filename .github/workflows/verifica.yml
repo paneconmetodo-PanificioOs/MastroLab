@@ -34,9 +34,18 @@ jobs:
           ls dist | head -30
           for f in manifest.json icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do test -f dist/$f || { echo "MANCA dist/$f"; exit 1; }; done
           grep -o '<link[^>]*manifest[^>]*>' dist/index.html || { echo "link al manifesto assente in index.html"; exit 1; }
-      - name: Salva la build per l'anteprima
-        uses: actions/upload-artifact@v4
-        with:
-          name: anteprima-dist
-          path: frontend/dist
-          retention-days: 3
+      - name: Prova di avvio in un browser (pagina di accesso)
+        run: |
+          echo "--- index.html ---"; cat dist/index.html | head -c 3000; echo
+          mkdir -p /tmp/site/MastroLab && cp -r dist/. /tmp/site/MastroLab/
+          (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 2
+          for scheme in light dark; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=15000 \
+              --blink-settings=preferredColorScheme=$([ $scheme = dark ] && echo 1 || echo 0) \
+              --dump-dom http://localhost:8123/MastroLab/ > /tmp/dom-$scheme.html 2>/dev/null || true
+            echo "--- $scheme: byte $(wc -c < /tmp/dom-$scheme.html) ---"
+            grep -o 'un prodotto di @paneconmetodo' /tmp/dom-$scheme.html | head -1
+          done
+          grep -q 'un prodotto di @paneconmetodo' /tmp/dom-light.html
+          grep -q 'un prodotto di @paneconmetodo' /tmp/dom-dark.html
