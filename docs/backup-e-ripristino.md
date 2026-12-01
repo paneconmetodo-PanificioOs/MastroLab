@@ -10,8 +10,25 @@ Cosa va salvato e come si riparte se qualcosa va storto. **Prima del primo clien
 | Chiavi e impostazioni di accesso (URL di ritorno, mittente email) | Dashboard Supabase | Annotale in un file privato (mai la chiave `service_role` nel repository) |
 | Utenti e password | Supabase Authentication | Fanno parte del backup del database (schema `auth`) |
 
+## Backup automatico (piano gratuito)
+Finché si resta sul piano gratuito, una procedura di GitHub (`.github/workflows/backup.yml`) copia **ogni notte** l'intero database (schemi `public` e `auth`: dati dei clienti e utenti), cifra il file con AES-256 e lo conserva per **30 giorni** tra gli «Artifacts» del lavoro. Il repository è pubblico: per questo il file viene cifrato **prima** di essere salvato, e senza la frase segreta non si apre. Non sono salvate le sessioni di accesso attive.
+
+**Attivazione (una volta sola):**
+1. Supabase → pulsante «Connect» → scheda «Session pooler» (non «Direct connection»: i server di GitHub usano IPv4) → copia la stringa e sostituisci `[YOUR-PASSWORD]` con la password del database (Project Settings → Database → Reset database password, se non la ricordi).
+2. GitHub → repository → Settings → Secrets and variables → Actions → «New repository secret»: crea `SUPABASE_DB_URL` (la stringa) e `BACKUP_PASSPHRASE` (frase di almeno 16 caratteri: **conservala anche fuori da GitHub**, senza di lei le copie sono illeggibili).
+3. Actions → «Backup del database (cifrato)» → «Run workflow» e controlla che finisca in verde.
+
+**Come si recupera una copia:** Actions → apri l'esecuzione → in fondo «Artifacts» → scarica `backup-mastrolab` (ZIP con un file `.dump.gpg`), poi:
+```
+gpg --output mastrolab.dump --decrypt mastrolab_AAAA-MM-GG_HHMM.dump.gpg
+pg_restore --list mastrolab.dump          # controllo di lettura
+```
+Il ripristino in un progetto vuoto segue le regole della sezione «Ripristino del database» (punto 2) e «Cosa è stato provato». Se una notte il lavoro fallisce, GitHub invia un'email a chi ha modificato per ultimo la pianificazione: non ignorarla.
+
+**Limiti:** una copia al giorno (si può perdere fino a un giorno di dati, contro il ripristino puntuale del piano Pro); GitHub sospende le pianificazioni di un repository dopo 60 giorni senza attività (riattivale da Actions); la prova di ripristino da questi file va fatta una volta, come per i backup di Supabase.
+
 ## Backup
-1. **Piano Pro di Supabase** (già nei passaggi a tuo carico): conserva i backup giornalieri automatici. Il piano gratuito **non** fa backup.
+1. **Piano Pro di Supabase** (già nei passaggi a tuo carico): conserva i backup giornalieri automatici. Il piano gratuito **non** fa backup: finché lo si usa, vale il backup automatico qui sopra.
 2. **Esportazione dall'app** (Impostazioni → «Esporta e verifica» → «Dati del laboratorio (JSON)»): scarica un file con ricette, lotti, magazzino, registri HACCP completi (originali e rettifiche, con impronte), movimenti e membri. Fallo **ogni settimana** e **prima di ogni aggiornamento del database**; conserva il file fuori dal computer di lavoro (disco esterno o cloud privato). Nella stessa scheda «Verifica integrità dei registri HACCP» controlla la catena delle impronte. Il file serve per consultare e per ricostruire a mano i dati, non per un ripristino automatico.
 3. **Prima di ogni migrazione** (file numerati in `supabase/migrations/`): esporta i dati, annota i conteggi (righe di `lab_items`, `stock_movements`, `haccp_records`) e prova la migrazione sul progetto di prova.
 4. Conserva lo ZIP di ogni versione pubblicata e l'elenco delle migrazioni applicate (`supabase/README.md`).
