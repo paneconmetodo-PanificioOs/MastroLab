@@ -2,8 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { IconButton } from "@/src/components/panificio-ui";
-import type { StockItem } from "@/src/panificio-data";
+import { IconButton } from "@/src/components/mastrolab-ui";
+import type { StockItem } from "@/src/mastrolab-data";
 import { useTheme } from "@/src/theme";
 import { useLab } from "@/src/utils/lab";
 import { intentKey, refFor, releaseRef } from "@/src/utils/pending-ref";

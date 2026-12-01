@@ -1,5 +1,5 @@
 import { analyzeRecipe } from "@/src/utils/recipe-math";
-import { AppState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, ProductionStage, starterOf, StarterType, TempLog } from "@/src/panificio-data";
+import { AppState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, ProductionStage, starterOf, StarterType, TempLog } from "@/src/mastrolab-data";
 import { dayKey, estimateBakeTime, onDay } from "@/src/utils/lab-automation";
 
 export type ScheduleRow = { id: string; time: string; oven: string; product: string; quantity: string; stage: ProductionStage; inOven: boolean };

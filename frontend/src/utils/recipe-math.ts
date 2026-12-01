@@ -1,4 +1,4 @@
-import type { Ingredient } from "@/src/panificio-data";
+import type { Ingredient } from "@/src/mastrolab-data";
 
 export const isFlourName = (name: string) => /farina|semola/i.test(name);
 const isWaterName = (name: string) => /acqua/i.test(name);

@@ -1,4 +1,4 @@
-import type { TempLog } from "@/src/panificio-data";
+import type { TempLog } from "@/src/mastrolab-data";
 import type { TempArea } from "@/src/utils/lab-settings";
 
 export type AreaState = "ok" | "alarm" | "missing" | "late";

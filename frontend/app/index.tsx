@@ -16,10 +16,10 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { Card, IconButton, MetricCard, SectionTitle, StatusPill } from "@/src/components/panificio-ui";
-import { AppState, Batch, Feeding, HandoverNote, Priority, Recipe, Shift, StarterType, stages, starterOf, starterTypes, starterLabel, latestFeeding, emptyState, makeDemoState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, TempLog, StockItem } from "@/src/panificio-data";
+import { Card, IconButton, MetricCard, SectionTitle, StatusPill } from "@/src/components/mastrolab-ui";
+import { AppState, Batch, Feeding, HandoverNote, Priority, Recipe, Shift, StarterType, stages, starterOf, starterTypes, starterLabel, latestFeeding, emptyState, makeDemoState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, TempLog, StockItem } from "@/src/mastrolab-data";
 import { enqueueSave, loadInitialState, pollRemote, remainingFromIso, resetRemote, subscribeSync, type SyncStatus } from "@/src/utils/sync";
-import { ActionForm, BatchCloseForm, PanificioForms, TempCorrectionForm, type FormKind } from "@/src/components/panificio-forms";
+import { ActionForm, BatchCloseForm, MastroLabForms, TempCorrectionForm, type FormKind } from "@/src/components/mastrolab-forms";
 import { bakeSchedule, buildDailySheet, latestTempLogs, tempOk } from "@/src/utils/daily-sheet";
 import { archiveDays, dateFromKey, dayKey, matchStockForIngredient, onDay, stageTimerFrom, applyUsage, doughGrams, sameIngredient, setRecipeDurations, planConsumption } from "@/src/utils/lab-automation";
 import { exportDailyPdf } from "@/src/utils/daily-pdf";
@@ -160,7 +160,7 @@ export default function Index() {
       <StockSheet item={stockSheet ? state.stock.find((entry) => entry.id === stockSheet.id) ?? stockSheet : null} operator={operator} onClose={() => setStockSheet(null)} />
       {acting ? <ActionForm log={acting} operator={operator} onClose={() => setActing(null)} onSaved={(updated) => updateState((current) => ({ ...current, tempLogs: current.tempLogs.map((item) => (item.id === acting.id ? updated : item)) }))} /> : null}
       {correcting ? <TempCorrectionForm log={correcting} operator={operator} onClose={() => setCorrecting(null)} onSaved={(corrected) => updateState((current) => ({ ...current, tempLogs: current.tempLogs.map((item) => (item.id === correcting.id ? corrected : item)) }))} /> : null}
-      <PanificioForms kind={form} recipes={state.recipes} operator={operator} onClose={() => setForm(null)} onSubmit={updateState} />
+      <MastroLabForms kind={form} recipes={state.recipes} operator={operator} onClose={() => setForm(null)} onSubmit={updateState} />
     </View>
   </View>;
 }

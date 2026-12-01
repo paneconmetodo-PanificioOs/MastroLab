@@ -1,7 +1,7 @@
 const assert = require("assert");
 const { __cfg } = require(__dirname + "/mocks/supabase.js");
 const storageMock = require(__dirname + "/mocks/storage.js");
-const data = require(__dirname + "/.build/src/panificio-data.js");
+const data = require(__dirname + "/.build/src/mastrolab-data.js");
 const sync = require(__dirname + "/.build/src/utils/sync.js");
 const pending = require(__dirname + "/.build/src/utils/pending-ref.js");
 const daily = require(__dirname + "/.build/src/utils/daily-sheet.js");

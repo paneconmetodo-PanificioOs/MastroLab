@@ -20,7 +20,7 @@ Documento di lavoro per te e per il consulente HACCP dei tuoi clienti. Non è un
 | Chi e quando | Account verificato dal server + nome operatore dichiarato; orario del dispositivo e orario di ricezione del server, entrambi salvati |
 | Prova di non manomissione | Ogni record è collegato al precedente con un'impronta; la funzione `verify_haccp_chain()` segnala qualsiasi alterazione |
 | Funzionamento offline | Le registrazioni fatte senza rete restano in coda sul dispositivo e partono al ritorno della connessione |
-| Separazione tra clienti | Ogni panificio vede solo i propri registri |
+| Separazione tra clienti | Ogni laboratorio vede solo i propri registri |
 
 ## Cosa c'è già e cosa manca
 - **Già attivo:** controlli di temperatura (celle e frigoriferi).

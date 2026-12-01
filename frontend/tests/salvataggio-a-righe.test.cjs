@@ -1,7 +1,7 @@
 const assert = require("assert");
 const { __cfg } = require(__dirname + "/mocks/supabase.js");
 const { __store, __control } = require(__dirname + "/mocks/storage.js");
-const data = require(__dirname + "/.build/src/panificio-data.js");
+const data = require(__dirname + "/.build/src/mastrolab-data.js");
 let sync = require(__dirname + "/.build/src/utils/sync.js");
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log("  ok  ", name); } catch (e) { fail++; console.log("  FAIL", name, "\n       ", e.message.split("\n")[0]); } };

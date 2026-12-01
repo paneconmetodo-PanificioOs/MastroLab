@@ -1,4 +1,4 @@
-import { AppState, Batch, FlourUsage, Ingredient, ProductionStage, Recipe, StockItem, stages } from "@/src/panificio-data";
+import { AppState, Batch, FlourUsage, Ingredient, ProductionStage, Recipe, StockItem, stages } from "@/src/mastrolab-data";
 
 /* ------------------------------------------------------------------ */
 /* Date: confronto per giorno locale (non UTC) e chiavi d'archivio      */

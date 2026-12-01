@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { IconButton } from "@/src/components/panificio-ui";
+import { IconButton } from "@/src/components/mastrolab-ui";
 import { useTheme } from "@/src/theme";
 
 type Step = { title: string; text: string };

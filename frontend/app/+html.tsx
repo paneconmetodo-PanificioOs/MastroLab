@@ -9,7 +9,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <title>MastroLab · Gestionale per laboratori alimentari</title>
         <meta name="description" content="Un'unica piattaforma per ricette, produzione, magazzino, tracciabilità e sicurezza alimentare. Il tuo laboratorio. Tutto sotto controllo." />
-        <meta name="theme-color" content="#D97706" />
+        <meta name="theme-color" content="#B45309" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="MastroLab" />

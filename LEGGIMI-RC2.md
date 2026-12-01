@@ -39,7 +39,7 @@ Poi decomprimi lo ZIP sopra la cartella (sovrascrivendo) e carica su GitHub. Que
 - Controllo dei tipi completo (`tsc`) con le librerie vere: fatto solo con un controllo semplificato, senza errori nei file nuovi o modificati; la pubblicazione lo esegue.
 
 ## Problemi ancora aperti
-- Dati di prova nel principale (4 lotti con scarico ma senza movimenti, uno per panificio «non collegato»): **non cancellati**. Da decidere solo dopo aver stabilito quali record sono solo dimostrativi.
+- Dati di prova nel principale (4 lotti con scarico ma senza movimenti, uno per laboratorio «non collegato»): **non cancellati**. Da decidere solo dopo aver stabilito quali record sono solo dimostrativi.
 - Identificativi della vecchia piattaforma in `app.json` (B10), nessun manifest/service worker per l'installazione come app (B2): da fare prima dei clienti, non toccano i dati.
 - Collaudo manuale unico rimandato: blocchi G/H/I, giornata dimostrativa, persona esterna, due persone insieme, caduta di connessione.
 

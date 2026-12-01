@@ -2,8 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { IconButton } from "@/src/components/panificio-ui";
-import { Ingredient, ProductionStage, Recipe } from "@/src/panificio-data";
+import { IconButton } from "@/src/components/mastrolab-ui";
+import { Ingredient, ProductionStage, Recipe } from "@/src/mastrolab-data";
 import { useTheme } from "@/src/theme";
 import { analyzeRecipe, ingredientAllergens } from "@/src/utils/recipe-math";
 import { createSubmitGuard } from "@/src/utils/submit-guard";

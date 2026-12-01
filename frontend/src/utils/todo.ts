@@ -1,4 +1,4 @@
-import type { Batch, StockItem, TempLog } from "@/src/panificio-data";
+import type { Batch, StockItem, TempLog } from "@/src/mastrolab-data";
 import type { AreaStatus } from "@/src/utils/haccp-status";
 import { expiryState } from "@/src/utils/stock";
 

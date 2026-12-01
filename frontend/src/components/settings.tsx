@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { Card, SectionTitle } from "@/src/components/panificio-ui";
+import { Card, SectionTitle } from "@/src/components/mastrolab-ui";
 import { useTheme } from "@/src/theme";
 import { useAuth, type Role } from "@/src/utils/auth";
 import { exportAllData, haccpCsv, saveTextFile } from "@/src/utils/export-data";
@@ -93,7 +93,7 @@ function LabNameSection() {
     <Card>
       <SectionTitle eyebrow="Laboratorio" title="Nome del laboratorio" />
       <Hint>Compare in alto nell&apos;app, nel saluto e nei fogli stampati per l&apos;ASL.</Hint>
-      <View style={styles.inline}><Input testID="settings-lab-name" value={name} onChangeText={setName} placeholder="Es. Panificio Rossi" /><Button label="Salva" onPress={() => void save()} busy={busy} /></View>
+      <View style={styles.inline}><Input testID="settings-lab-name" value={name} onChangeText={setName} placeholder="Es. Laboratorio Rossi" /><Button label="Salva" onPress={() => void save()} busy={busy} /></View>
       <Note feedback={feedback} />
     </Card>
   );
@@ -233,7 +233,7 @@ function OperatorsSection() {
     <Card>
       <SectionTitle eyebrow="Registrazioni" title="Operatori" />
       <Hint>I nomi che compaiono nel selettore operatore sul tablet e sulle registrazioni. Non servono account: chi lavora al banco sceglie il proprio nome.</Hint>
-      {operators.length === 0 ? <Text style={{ color: lab.isAdmin ? "#B45309" : "#64748B", fontSize: 13, marginBottom: 10 }}>Nessun operatore inserito: per ora si firma con il nome dell&apos;account ({lab.accountName}).</Text> : null}
+      {operators.length === 0 ? <Text style={{ color: lab.isAdmin ? "#B45309" : "#4B5563", fontSize: 13, marginBottom: 10 }}>Nessun operatore inserito: per ora si firma con il nome dell&apos;account ({lab.accountName}).</Text> : null}
       {operators.map((item) => <ListRow key={item} testID={`operator-remove-${item}`} title={item} onRemove={() => void remove(item)} />)}
       <View style={[styles.inline, { marginTop: 12 }]}><Input testID="settings-operator-name" value={name} onChangeText={setName} placeholder="Nome e ruolo, es. Mario – Responsabile" /><Button label="Aggiungi" icon="add" onPress={() => void add()} busy={busy} /></View>
       <Note feedback={feedback} />

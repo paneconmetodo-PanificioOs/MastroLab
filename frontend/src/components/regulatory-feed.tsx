@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Card, SectionTitle } from "@/src/components/panificio-ui";
+import { Card, SectionTitle } from "@/src/components/mastrolab-ui";
 import { useTheme } from "@/src/theme";
 import { useAuth } from "@/src/utils/auth";
 import { storage } from "@/src/utils/storage";

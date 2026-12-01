@@ -2,8 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import type { SetStateAction } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { IconButton } from "@/src/components/panificio-ui";
-import { AppState, Batch, bindingOptions, feedRatios, Recipe, returnDestinations, solidRatios, StarterType, TempLog } from "@/src/panificio-data";
+import { IconButton } from "@/src/components/mastrolab-ui";
+import { AppState, Batch, bindingOptions, feedRatios, Recipe, returnDestinations, solidRatios, StarterType, TempLog } from "@/src/mastrolab-data";
 import { closeBatch } from "@/src/utils/lab-automation";
 import { createSubmitGuard } from "@/src/utils/submit-guard";
 import { allergenOptions as fullAllergenOptions } from "@/src/components/recipe-editor";
@@ -329,7 +329,7 @@ function SignedBy({ operator }: { operator: string }) {
   return <View style={[styles.signed, { backgroundColor: colors.brandTertiary }]}><Ionicons name="create-outline" size={16} color={colors.onBrandTertiary} /><Text style={{ color: colors.onBrandTertiary, fontSize: 12, fontWeight: "800", flex: 1 }}>Operatore dichiarato: {operator}</Text></View>;
 }
 
-export function PanificioForms({ kind, recipes, operator, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; operator: string; onClose: () => void; onSubmit: Submit }) {
+export function MastroLabForms({ kind, recipes, operator, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; operator: string; onClose: () => void; onSubmit: Submit }) {
   if (kind === "feeding-licoli") return <FeedingForm starter="Licoli" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "feeding-madre") return <FeedingForm starter="Pasta Madre" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "lot") return <LotForm operator={operator} onClose={onClose} onSubmit={onSubmit} />;

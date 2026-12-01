@@ -25,6 +25,7 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]}>
           <Text style={[styles.brand, { color: colors.brand }]}>MASTROLAB</Text>
+          <Text style={[styles.tagline, { color: colors.muted, fontWeight: "700" }]}>un prodotto di @paneconmetodo</Text>
           <Text style={[styles.tagline, { color: colors.muted }]}>Gestionale per laboratori alimentari · Il tuo laboratorio. Tutto sotto controllo.</Text>
           <Text style={[styles.title, { color: colors.onSurface }]}>{title}</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>{subtitle}</Text>

@@ -1,6 +1,6 @@
 import { intentKey, refFor, releaseRef } from "@/src/utils/pending-ref";
 import { storage } from "@/src/utils/storage";
-import { AppState, TempLog, emptyState } from "@/src/panificio-data";
+import { AppState, TempLog, emptyState } from "@/src/mastrolab-data";
 import type { ConsumeLine } from "@/src/utils/lab-automation";
 import { supabase } from "@/src/utils/supabase";
 

@@ -6,7 +6,7 @@ const path = require("path");
 const src = path.join(__dirname, "..", "src");
 const out = path.join(__dirname, ".build", "src");
 const mocks = path.join(__dirname, "mocks");
-const files = ["panificio-data", "utils/lab-automation", "utils/sync", "utils/export-data", "utils/lab-settings", "utils/haccp-status", "utils/stock", "utils/recipe-math", "utils/submit-guard", "utils/todo", "utils/daily-sheet", "utils/pending-ref"];
+const files = ["mastrolab-data", "utils/lab-automation", "utils/sync", "utils/export-data", "utils/lab-settings", "utils/haccp-status", "utils/stock", "utils/recipe-math", "utils/submit-guard", "utils/todo", "utils/daily-sheet", "utils/pending-ref"];
 const q = (value) => JSON.stringify(value);
 
 for (const file of files) {
