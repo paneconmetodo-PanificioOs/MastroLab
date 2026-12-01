@@ -41,7 +41,7 @@ function FormSheet({ testID, eyebrow, title, error, submitLabel, onClose, onSubm
         {error ? <View testID={`${testID}-error`} style={[styles.error, { backgroundColor: colors.error }]}><Ionicons name="alert-circle" size={16} color={colors.onError} /><Text style={{ color: colors.onError, fontWeight: "800", fontSize: 12, flex: 1 }}>{error}</Text></View> : null}
         <View style={styles.actions}>
           <Pressable onPress={onClose} style={[styles.secondary, { borderColor: colors.borderStrong }]}><Text style={{ color: colors.onSurface, fontWeight: "800" }}>Annulla</Text></Pressable>
-          <Pressable testID={`${testID}-submit`} onPress={() => { guard(onSubmit); }} style={[styles.primary, { backgroundColor: colors.brand }]}><Ionicons name="checkmark" size={18} color={colors.onBrand} /><Text style={{ color: colors.onBrand, fontWeight: "900" }}>{submitLabel}</Text></Pressable>
+          <Pressable testID={`${testID}-submit`} onPress={() => { guard(onSubmit); }} style={[styles.primary, { backgroundColor: colors.action }]}><Ionicons name="checkmark" size={18} color={colors.onAction} /><Text style={{ color: colors.onAction, fontWeight: "900" }}>{submitLabel}</Text></Pressable>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -62,7 +62,7 @@ function Chips({ label, options, value, onChange, testIDPrefix, hint }: { label:
   const { colors } = useTheme();
   return <View style={styles.field}>
     <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
-    <View style={styles.chips}>{options.map((option, index) => { const active = value === option; return <Pressable testID={`${testIDPrefix}-${index}`} key={option} onPress={() => onChange(option)} style={[styles.chip, { backgroundColor: active ? colors.brand : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}><Text style={{ color: active ? colors.onBrand : colors.onSurfaceTertiary, fontWeight: "800", fontSize: 12 }}>{option}</Text></Pressable>; })}</View>
+    <View style={styles.chips}>{options.map((option, index) => { const active = value === option; return <Pressable testID={`${testIDPrefix}-${index}`} key={option} onPress={() => onChange(option)} style={[styles.chip, { backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}><Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontWeight: "800", fontSize: 12 }}>{option}</Text></Pressable>; })}</View>
     {hint ? <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 }}>{hint}</Text> : null}
   </View>;
 }

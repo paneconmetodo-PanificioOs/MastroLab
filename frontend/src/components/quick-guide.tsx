@@ -45,7 +45,7 @@ export function QuickGuide({ visible, isAdmin, onClose }: { visible: boolean; is
           <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }}>
             {steps.map((step, index) => (
               <View key={step.title} style={[styles.step, { borderBottomColor: colors.divider }]}>
-                <View style={[styles.num, { backgroundColor: colors.brand }]}><Text style={{ color: colors.onBrand, fontWeight: "900", fontSize: 13 }}>{index + 1}</Text></View>
+                <View style={[styles.num, { backgroundColor: colors.action }]}><Text style={{ color: colors.onAction, fontWeight: "900", fontSize: 13 }}>{index + 1}</Text></View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.onSurface, fontWeight: "900", fontSize: 14 }}>{step.title}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 3 }}>{step.text}</Text>
@@ -53,9 +53,9 @@ export function QuickGuide({ visible, isAdmin, onClose }: { visible: boolean; is
               </View>
             ))}
           </ScrollView>
-          <Pressable testID="quick-guide-done" onPress={onClose} style={[styles.done, { backgroundColor: colors.brand }]}>
-            <Ionicons name="checkmark" size={18} color={colors.onBrand} />
-            <Text style={{ color: colors.onBrand, fontWeight: "900" }}>Ho capito</Text>
+          <Pressable testID="quick-guide-done" onPress={onClose} style={[styles.done, { backgroundColor: colors.action }]}>
+            <Ionicons name="checkmark" size={18} color={colors.onAction} />
+            <Text style={{ color: colors.onAction, fontWeight: "900" }}>Ho capito</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

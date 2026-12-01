@@ -14,9 +14,10 @@ const light = {
   onSurfaceInverse: "#F8F9FA",
   muted: "#4B5563",
   brand: "#B45309",
-  onBrand: "#FFFFFF",
-  brandPrimary: "#B45309",
-  onBrandPrimary: "#FFFFFF",
+  action: "#F59E0B",
+  onAction: "#1B1F26",
+  brandPrimary: "#F59E0B",
+  onBrandPrimary: "#1B1F26",
   brandSecondary: "#92400E",
   onBrandSecondary: "#FFFFFF",
   brandTertiary: "#FEF3C7",
@@ -35,8 +36,40 @@ const light = {
 };
 
 export type ThemeColors = typeof light;
+
+const dark: ThemeColors = {
+  surface: "#14171C",
+  onSurface: "#F5EFE4",
+  surfaceSecondary: "#1E232B",
+  onSurfaceSecondary: "#F5EFE4",
+  surfaceTertiary: "#2A303A",
+  onSurfaceTertiary: "#E2DCCF",
+  surfaceInverse: "#F5EFE4",
+  onSurfaceInverse: "#14171C",
+  muted: "#AAB2BE",
+  brand: "#FBBF24",
+  action: "#F59E0B",
+  onAction: "#1B1F26",
+  brandPrimary: "#F59E0B",
+  onBrandPrimary: "#1B1F26",
+  brandSecondary: "#FCD34D",
+  onBrandSecondary: "#1B1F26",
+  brandTertiary: "#3A2A0A",
+  onBrandTertiary: "#FCD34D",
+  success: "#34D399",
+  onSuccess: "#0B2B20",
+  warning: "#FBBF24",
+  onWarning: "#1B1F26",
+  error: "#F87171",
+  onError: "#2A0A0A",
+  info: "#38BDF8",
+  onInfo: "#06283A",
+  border: "#323946",
+  borderStrong: "#475062",
+  divider: "#323946",
+};
 export const defaultScheme = "light" satisfies ColorScheme;
-export const themes: { light: ThemeColors; dark?: ThemeColors } = { light };
+export const themes: { light: ThemeColors; dark?: ThemeColors } = { light, dark };
 
 export function setColorScheme(scheme: ColorScheme | null) {
   Appearance.setColorScheme?.(scheme ?? "unspecified");

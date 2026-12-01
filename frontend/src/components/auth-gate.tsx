@@ -59,8 +59,8 @@ function Field({ label, value, onChangeText, secure, keyboard, testID, autoCompl
 function PrimaryButton({ label, onPress, busy, testID }: { label: string; onPress: () => void; busy: boolean; testID: string }) {
   const { colors } = useTheme();
   return (
-    <Pressable testID={testID} disabled={busy} onPress={onPress} style={({ pressed }) => [styles.button, { backgroundColor: colors.brand, opacity: busy || pressed ? 0.7 : 1 }]}>
-      {busy ? <ActivityIndicator color={colors.onBrand} /> : <Text style={[styles.buttonText, { color: colors.onBrand }]}>{label}</Text>}
+    <Pressable testID={testID} disabled={busy} onPress={onPress} style={({ pressed }) => [styles.button, { backgroundColor: colors.action, opacity: busy || pressed ? 0.7 : 1 }]}>
+      {busy ? <ActivityIndicator color={colors.onAction} /> : <Text style={[styles.buttonText, { color: colors.onAction }]}>{label}</Text>}
     </Pressable>
   );
 }

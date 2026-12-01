@@ -9,7 +9,7 @@ export function SectionTitle({ eyebrow, title, action, onAction, testID }: { eye
 
 export function StatusPill({ label, tone = "neutral" }: { label: string; tone?: "neutral" | "success" | "warning" | "error" | "info" | "brand" }) {
   const { colors } = useTheme();
-  const map = { neutral: [colors.surfaceTertiary, colors.onSurfaceTertiary], success: [colors.success, colors.onSuccess], warning: [colors.brandTertiary, colors.onBrandTertiary], error: [colors.error, colors.onError], info: [colors.info, colors.onInfo], brand: [colors.brand, colors.onBrand] } as const;
+  const map = { neutral: [colors.surfaceTertiary, colors.onSurfaceTertiary], success: [colors.success, colors.onSuccess], warning: [colors.brandTertiary, colors.onBrandTertiary], error: [colors.error, colors.onError], info: [colors.info, colors.onInfo], brand: [colors.action, colors.onAction] } as const;
   const [backgroundColor, color] = map[tone];
   return <View style={[styles.pill, { backgroundColor }]}><Text style={[styles.pillText, { color }]}>{label}</Text></View>;
 }

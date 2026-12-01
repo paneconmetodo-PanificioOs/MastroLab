@@ -9,7 +9,9 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <title>MastroLab · Gestionale per laboratori alimentari</title>
         <meta name="description" content="Un'unica piattaforma per ricette, produzione, magazzino, tracciabilità e sicurezza alimentare. Il tuo laboratorio. Tutto sotto controllo." />
-        <meta name="theme-color" content="#B45309" />
+        <meta name="theme-color" content="#F59E0B" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#14171C" media="(prefers-color-scheme: dark)" />
+        <meta name="color-scheme" content="light dark" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="MastroLab" />
@@ -30,6 +32,7 @@ export default function Root({ children }: PropsWithChildren) {
               body > div:first-child { position: fixed !important; top: 0; left: 0; right: 0; bottom: 0; }
               [role="tablist"] [role="tab"] * { overflow: visible !important; }
               [role="heading"], [role="heading"] * { overflow: visible !important; }
+              @media (prefers-color-scheme: dark) { html, body { background-color: #14171C; } }
             `,
           }}
         />

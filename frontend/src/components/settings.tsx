@@ -49,7 +49,7 @@ function Input({ value, onChangeText, placeholder, numeric, flex, testID }: { va
 function Button({ label, onPress, icon, busy, kind = "primary", testID }: { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap; busy?: boolean; kind?: "primary" | "outline" | "danger"; testID?: string }) {
   const { colors } = useTheme();
   const bg = kind === "primary" ? colors.brand : kind === "danger" ? colors.error : "transparent";
-  const fg = kind === "outline" ? colors.onSurface : colors.onBrand;
+  const fg = kind === "outline" ? colors.onSurface : colors.onAction;
   return (
     <Pressable testID={testID} disabled={busy} onPress={onPress} style={({ pressed }) => [styles.button, { backgroundColor: bg, borderColor: kind === "outline" ? colors.borderStrong : bg, opacity: busy || pressed ? 0.7 : 1 }]}>
       {busy ? <ActivityIndicator color={fg} /> : (<>{icon ? <Ionicons name={icon} size={16} color={fg} /> : null}<Text style={{ color: fg, fontWeight: "900", fontSize: 13 }}>{label}</Text></>)}
@@ -127,8 +127,8 @@ function ProfileSection() {
         {profiles.map((profile) => {
           const active = lab.profile === profile;
           return (
-            <Pressable key={profile} testID={`profile-${profile}`} disabled={busy} onPress={() => void save({ profile, modules: { ...profileModules[profile] } })} style={[styles.chip, { backgroundColor: active ? colors.brand : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}>
-              <Text style={{ color: active ? colors.onBrand : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{profileLabels[profile]}</Text>
+            <Pressable key={profile} testID={`profile-${profile}`} disabled={busy} onPress={() => void save({ profile, modules: { ...profileModules[profile] } })} style={[styles.chip, { backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}>
+              <Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{profileLabels[profile]}</Text>
             </Pressable>
           );
         })}
@@ -383,8 +383,8 @@ function TeamSection() {
               {roles.map((role) => {
                 const active = member.role === role;
                 return (
-                  <Pressable key={role} disabled={mine || busy} onPress={() => void changeRole(member, role)} style={[styles.chip, { backgroundColor: active ? colors.brand : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border, opacity: mine && !active ? 0.4 : 1 }]}>
-                    <Text style={{ color: active ? colors.onBrand : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{roleLabels[role]}</Text>
+                  <Pressable key={role} disabled={mine || busy} onPress={() => void changeRole(member, role)} style={[styles.chip, { backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border, opacity: mine && !active ? 0.4 : 1 }]}>
+                    <Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{roleLabels[role]}</Text>
                   </Pressable>
                 );
               })}
@@ -398,8 +398,8 @@ function TeamSection() {
         {roles.map((role) => {
           const active = newRole === role;
           return (
-            <Pressable key={role} testID={`invite-role-${role}`} onPress={() => setNewRole(role)} style={[styles.chip, { backgroundColor: active ? colors.brand : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}>
-              <Text style={{ color: active ? colors.onBrand : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{roleLabels[role]}</Text>
+            <Pressable key={role} testID={`invite-role-${role}`} onPress={() => setNewRole(role)} style={[styles.chip, { backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}>
+              <Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontSize: 12, fontWeight: "800" }}>{roleLabels[role]}</Text>
             </Pressable>
           );
         })}

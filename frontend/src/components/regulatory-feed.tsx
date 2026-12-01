@@ -71,7 +71,7 @@ export function RegulatoryFeed() {
             <View style={styles.meta}>
               <Text style={[styles.tag, { color: colors.brand }]}>{categoryLabels[item.category] ?? "Altro"}</Text>
               {item.kind === "riferimento" ? <Text style={[styles.sub, { color: colors.muted }]}>Riferimento</Text> : null}
-              {freshIds.has(item.id) ? <Text style={[styles.new, { backgroundColor: colors.brand, color: colors.onBrand }]}>NUOVO</Text> : null}
+              {freshIds.has(item.id) ? <Text style={[styles.new, { backgroundColor: colors.action, color: colors.onAction }]}>NUOVO</Text> : null}
             </View>
             <Text style={{ color: colors.onSurface, fontWeight: "800", fontSize: 14, lineHeight: 19 }}>{item.title}</Text>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>

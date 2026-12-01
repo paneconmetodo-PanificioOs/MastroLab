@@ -87,7 +87,7 @@ function Sheet({ item, operator, onClose }: { item: StockItem; operator: string;
             <View style={styles.chips}>
               {(["carico", "scarico", "inventario"] as Mode[]).filter((m) => m !== "inventario" || canCount).map((m) => {
                 const active = mode === m;
-                return <Pressable key={m} testID={`stock-mode-${m}`} onPress={() => { setMode(m); setMessage(null); }} style={[styles.chip, { backgroundColor: active ? colors.brand : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}><Text style={{ color: active ? colors.onBrand : colors.onSurfaceTertiary, fontSize: 13, fontWeight: "800" }}>{kindLabels[m]}</Text></Pressable>;
+                return <Pressable key={m} testID={`stock-mode-${m}`} onPress={() => { setMode(m); setMessage(null); }} style={[styles.chip, { backgroundColor: active ? colors.action : colors.surfaceTertiary, borderColor: active ? colors.brand : colors.border }]}><Text style={{ color: active ? colors.onAction : colors.onSurfaceTertiary, fontSize: 13, fontWeight: "800" }}>{kindLabels[m]}</Text></Pressable>;
               })}
             </View>
             <Text style={[styles.label, { color: colors.muted }]}>{mode === "inventario" ? `QUANTITÀ CONTATA (${item.unit.toUpperCase()}) *` : `QUANTITÀ (${item.unit.toUpperCase()}) *`}</Text>
@@ -96,8 +96,8 @@ function Sheet({ item, operator, onClose }: { item: StockItem; operator: string;
             <TextInput testID="stock-reason" value={reason} onChangeText={(v) => { setReason(v); }} placeholder={mode === "scarico" ? "Es. prodotto scaduto, prova di lavorazione" : ""} placeholderTextColor={colors.muted} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Operatore dichiarato: {operator}</Text>
             {message ? <Text testID="stock-message" style={{ marginTop: 10, fontWeight: "800", fontSize: 13, color: message.error ? colors.error : colors.success }}>{message.text}</Text> : null}
-            <Pressable testID="stock-submit" disabled={busy} onPress={() => { guard(() => void submit()); }} style={[styles.primary, { backgroundColor: colors.brand, opacity: busy ? 0.7 : 1 }]}>
-              {busy ? <ActivityIndicator color={colors.onBrand} /> : <><Ionicons name="checkmark" size={18} color={colors.onBrand} /><Text style={{ color: colors.onBrand, fontWeight: "900" }}>Registra {kindLabels[mode].toLowerCase()}</Text></>}
+            <Pressable testID="stock-submit" disabled={busy} onPress={() => { guard(() => void submit()); }} style={[styles.primary, { backgroundColor: colors.action, opacity: busy ? 0.7 : 1 }]}>
+              {busy ? <ActivityIndicator color={colors.onAction} /> : <><Ionicons name="checkmark" size={18} color={colors.onAction} /><Text style={{ color: colors.onAction, fontWeight: "900" }}>Registra {kindLabels[mode].toLowerCase()}</Text></>}
             </Pressable>
 
             <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>ULTIMI MOVIMENTI</Text>

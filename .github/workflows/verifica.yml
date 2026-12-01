@@ -1,0 +1,31 @@
+name: Verifica (test e build, senza pubblicare)
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - name: Test della logica
+        run: node tests/run.cjs
+      - name: Build web (solo verifica)
+        run: npx expo export -p web
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://ttpqvheymzmnlxapmnbc.supabase.co
+          EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_HHnbWEUpwJEgZkKBN9U2dA_jY93iDyv
