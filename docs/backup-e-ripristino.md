@@ -35,7 +35,13 @@ Poi, nell'app: accedi con un amministratore, apri Registri e Magazzino, controll
 3. Accedi all'app puntata al progetto di prova con un account reale e controlla registri, magazzino e membri.
 4. Annota data, durata e chi l'ha eseguita in questo file.
 
-Stato: **non ancora eseguita** (dall'ambiente di sviluppo non si possono creare progetti, scaricare backup né provare un ripristino reale). Sul progetto principale, il 01/12/2026, i controlli di coerenza qui sopra danno esito valido: 2 panifici, catene registri valide (5 e 3 registrazioni), giacenze uguali alla somma dei movimenti per tutti gli articoli.
+Stato: **eseguita in forma logica il 01/12/2026**; la prova con un backup vero di Supabase **non è ancora stata fatta** (serve il piano Pro e il pulsante «Restore» nel pannello: non si può fare dall'ambiente di sviluppo).
+
+Cosa è stato provato il 01/12/2026: il panificio «Panificio Roberta» (6 registri HACCP, 3 movimenti di magazzino, 7 elementi) è stato copiato dal progetto principale al progetto pilota (vuoto, stesso schema) con inserimenti SQL, poi confrontato tabella per tabella con un'impronta md5: **tutte e 5 le tabelle identiche**; `verifiche_dopo_ripristino.sql` ha dato «catena registri VALIDA (6 registrazioni controllate)» e «tutto coerente»; i trigger risultavano tutti attivi. Questo dimostra che i registri HACCP, con le loro impronte, **si possono ripristinare senza perdere la validità della catena**, a patto di rispettare queste regole:
+- ripristina con `set session_replication_role = replica;` (come `pg_restore --disable-triggers`), altrimenti i trigger rigenerano movimenti iniziali, date e posizioni; poi riportalo a `origin`;
+- `lab_items.pos` è una colonna a numerazione automatica: inserisci con `insert into public.lab_items overriding system value ...` e poi `select setval(pg_get_serial_sequence('public.lab_items','pos'), (select max(pos) from public.lab_items));`;
+- gli utenti (`auth.users`) vanno ripristinati prima o insieme: senza di loro i `members` restano orfani e nessuno può entrare;
+- dopo ogni copia confronta le impronte md5 tabella per tabella (un solo carattere diverso, per esempio una data trascritta male, cambia l'impronta).
 
 ## Se si perde un telefono o un account
 - Telefono perso: i dati sono nel database, non nel telefono. Le operazioni non ancora sincronizzate su quel telefono (coda offline) si perdono: per questo l'app mostra «dati non salvati».
