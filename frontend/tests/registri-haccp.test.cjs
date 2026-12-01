@@ -48,6 +48,15 @@ const base = () => { __cfg.tables.app_state = () => ({ data: null, error: null }
     s = { ...s, tempLogs: s.tempLogs.map((l) => (l.id === "t-1" ? result.log : l)) }; sync.enqueueSave(s); await wait(300);
     assert.strictEqual(rpcCalls.filter((c) => c[0] === "add_haccp_record").length, 0);
   });
+  await t("rettifica: l'azione correttiva già registrata resta visibile sul controllo rettificato", async () => {
+    base(); sync.setSyncTenant("F"); __cfg.rpc = async () => ({ data: "u-new", error: null });
+    const orig = { ...log("t-1"), recordId: "u1", actions: [{ text: "Prodotti spostati in altra cella", operator: "Mario", at: new Date().toISOString() }] };
+    const r = await sync.correctTempLog(orig, 4, "errore di digitazione", "Luca");
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(r.log.actions.length, 1); assert.strictEqual(r.log.actions[0].text, "Prodotti spostati in altra cella");
+    const senza = await sync.correctTempLog({ ...log("t-9"), recordId: "u9" }, 4, "errore di digitazione", "Luca");
+    assert.strictEqual(senza.log.actions, undefined);
+  });
   await t("rettifica: motivo mancante, controllo non ancora salvato e assenza di rete danno messaggi chiari", async () => {
     base(); sync.setSyncTenant("D"); __cfg.tables.haccp_records = () => ({ data: [], error: null });
     const orig = { ...log("t-1"), recordId: "u1" };

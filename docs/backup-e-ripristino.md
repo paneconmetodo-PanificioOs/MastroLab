@@ -6,7 +6,7 @@ Cosa va salvato e come si riparte se qualcosa va storto. **Prima del primo clien
 | Cosa | Dove sta | Come si salva |
 |---|---|---|
 | Dati dei clienti (ricette, lotti, magazzino, registri HACCP, movimenti, membri) | Database Supabase | Backup di Supabase (piano Pro) + esportazione dall'app |
-| Codice dell'app e delle migrazioni | GitHub (`karma-owner/PanificioOs`) | Il repository stesso; tieni anche una copia dello ZIP di ogni versione |
+| Codice dell'app e delle migrazioni | GitHub (`paneconmetodo-PanificioOs/PanificioOs`) | Il repository stesso; tieni anche una copia dello ZIP di ogni versione |
 | Chiavi e impostazioni di accesso (URL di ritorno, mittente email) | Dashboard Supabase | Annotale in un file privato (mai la chiave `service_role` nel repository) |
 | Utenti e password | Supabase Authentication | Fanno parte del backup del database (schema `auth`) |
 
@@ -20,7 +20,7 @@ Cosa va salvato e come si riparte se qualcosa va storto. **Prima del primo clien
 1. Dashboard → Database → Backups → scegli il giorno → «Restore». Il ripristino riporta il progetto a quel momento: **i dati inseriti dopo vanno persi**, quindi avvisa i clienti e scegli il backup più recente utile. In alternativa, ripristina in un **progetto nuovo** e verifica prima di sostituire quello in uso.
 2. Se il backup è un file `pg_dump`: ripristinalo in un progetto vuoto con `pg_restore` (o `psql`) usando la stringa di connessione diretta del nuovo progetto; non rieseguire le migrazioni sopra dati ripristinati.
 3. Se invece parti da un progetto **vuoto** senza backup: esegui in ordine le migrazioni di `supabase/migrations/` (0001 → 0011). I dati si perdono: i registri HACCP **non si possono ricreare** dall'esportazione dell'app (le impronte dipendono dall'ordine e dalla data di ricezione originali); l'esportazione resta come documento consultabile.
-4. Ricollega l'app: in `frontend/.env` (e nelle variabili della pubblicazione) l'indirizzo del progetto e la chiave **publishable**. In Supabase → Authentication → URL Configuration: Site URL `https://karma-owner.github.io/PanificioOs/`.
+4. Ricollega l'app: in `frontend/.env` (e nelle variabili della pubblicazione) l'indirizzo del progetto e la chiave **publishable**. In Supabase → Authentication → URL Configuration: Site URL `https://paneconmetodo-panificioos.github.io/PanificioOs/`.
 
 ## Controlli dopo il ripristino
 Esegui nel SQL Editor `supabase/tests/verifiche_dopo_ripristino.sql` (non modifica nulla; il risultato compare nel messaggio `RISULTATO_TEST`):

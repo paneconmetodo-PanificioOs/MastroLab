@@ -548,7 +548,7 @@ export async function correctTempLog(original: TempLog, newValue: number, reason
     await releaseRef(intent);
     if (error) return { ok: false, message: String(error.message) };
     knownRefs.add(clientRef);
-    return { ok: true, log: { id: clientRef, area: original.area, value: newValue, min: original.min, max: original.max, at: original.at, operator, recordId: String(data), reason: reason.trim(), previousValue: original.value } };
+    return { ok: true, log: { id: clientRef, area: original.area, value: newValue, min: original.min, max: original.max, at: original.at, operator, recordId: String(data), reason: reason.trim(), previousValue: original.value, ...(original.actions?.length ? { actions: original.actions } : {}) } };
   } catch {
     return { ok: false, message: "Connessione assente: la rettifica richiede la rete. Riprova." };
   }

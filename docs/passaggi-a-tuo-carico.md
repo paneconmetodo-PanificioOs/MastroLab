@@ -1,6 +1,6 @@
 # Passaggi a tuo carico
 
-1. **Supabase → Authentication → URL Configuration:** Site URL `https://karma-owner.github.io/PanificioOs/` (e lo stesso indirizzo tra i Redirect URLs).
+1. **Supabase → Authentication → URL Configuration:** Site URL `https://paneconmetodo-panificioos.github.io/PanificioOs/` (e lo stesso indirizzo tra i Redirect URLs).
 2. **Supabase → Authentication:** per i clienti veri imposta un mittente email tuo (SMTP personalizzato); se il tuo piano lo prevede attiva «Leaked password protection».
 3. **Supabase → piano Pro** prima del primo cliente: il gratuito non fa backup e mette in pausa il progetto dopo una settimana senza uso.
 4. **GitHub → Settings → Pages → Source: «GitHub Actions».** Togli dal repository `index.html` e `index_files/`, poi carica le modifiche.

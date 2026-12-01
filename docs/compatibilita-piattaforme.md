@@ -19,7 +19,7 @@ Unica prova reale finora: l'app funziona nel browser, in locale (`yarn web`).
 
 ## Limiti noti
 1. **Stampa etichette allergeni** su Android/iOS: dal codice risulta solo un avviso, non una stampa vera. Sul web e su Windows funziona la stampa del browser.
-2. **Pubblicazione negli store** (Google Play, App Store): richiede account sviluppatore a pagamento e cambio degli identificativi attuali (`com.emergent...`). Verifica i costi aggiornati prima di decidere.
+2. **Pubblicazione negli store** (Google Play, App Store): richiede account sviluppatore a pagamento (gli identificativi sono già `it.paneconmetodo.panificioos`; confermali prima della prima pubblicazione, poi non si cambiano più). Verifica i costi aggiornati prima di decidere.
 3. **Sessione su telefono** salvata senza cifratura aggiuntiva: da rafforzare prima della distribuzione negli store.
 4. **Installazione come app (PWA) completa** con icone dedicate: manca il file manifest, da aggiungere e provare.
 

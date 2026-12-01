@@ -9,14 +9,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.flourslate.ze40r3"
+      "bundleIdentifier": "it.paneconmetodo.panificioos"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "package": "com.emergent.flourslate.ze40r3"
+      "package": "it.paneconmetodo.panificioos"
     },
     "web": {
       "bundler": "metro",
