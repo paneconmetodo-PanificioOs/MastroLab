@@ -1,0 +1,56 @@
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - name: Controllo dei tipi (non blocca la pubblicazione)
+        run: npx tsc --noEmit
+        continue-on-error: true
+      - name: Test della logica (bloccano la pubblicazione)
+        run: node tests/run.cjs
+      - name: Build web
+        run: npx expo export -p web
+        env:
+          # Chiave "publishable": pubblica per progetto. Mai la chiave service_role.
+          EXPO_PUBLIC_SUPABASE_URL: https://ttpqvheymzmnlxapmnbc.supabase.co
+          EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_HHnbWEUpwJEgZkKBN9U2dA_jY93iDyv
+      - name: Fallback SPA
+        run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
