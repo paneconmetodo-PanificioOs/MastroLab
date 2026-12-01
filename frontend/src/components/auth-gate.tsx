@@ -24,7 +24,8 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.surface }}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]}>
-          <Text style={[styles.brand, { color: colors.brand }]}>PANIFICIOOS</Text>
+          <Text style={[styles.brand, { color: colors.brand }]}>MASTROLAB</Text>
+          <Text style={[styles.tagline, { color: colors.muted }]}>Gestionale per laboratori alimentari · Il tuo laboratorio. Tutto sotto controllo.</Text>
           <Text style={[styles.title, { color: colors.onSurface }]}>{title}</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>{subtitle}</Text>
           {children}
@@ -208,6 +209,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 20 },
   card: { width: "100%", maxWidth: 440, borderRadius: 18, borderWidth: 1, padding: 22 },
   brand: { fontSize: 11, fontWeight: "900", letterSpacing: 1.4 },
+  tagline: { fontSize: 11, lineHeight: 16, marginTop: 2 },
   title: { fontSize: 24, fontWeight: "900", letterSpacing: -0.6, marginTop: 6 },
   subtitle: { fontSize: 13, lineHeight: 19, marginTop: 6 },
   label: { fontSize: 11, fontWeight: "800", marginBottom: 6 },

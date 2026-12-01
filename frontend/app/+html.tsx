@@ -7,11 +7,12 @@ export default function Root({ children }: PropsWithChildren) {
     <html lang="it" style={{ height: "100%" }}>
       <head>
         <meta charSet="utf-8" />
-        <title>PanificioOS</title>
+        <title>MastroLab · Gestionale per laboratori alimentari</title>
+        <meta name="description" content="Un'unica piattaforma per ricette, produzione, magazzino, tracciabilità e sicurezza alimentare. Il tuo laboratorio. Tutto sotto controllo." />
         <meta name="theme-color" content="#D97706" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="PanificioOS" />
+        <meta name="apple-mobile-web-app-title" content="MastroLab" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta
           name="viewport"

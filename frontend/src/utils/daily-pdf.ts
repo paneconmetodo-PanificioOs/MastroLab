@@ -26,7 +26,7 @@ export function dailySheetHtml(sheet: DailySheet): string {
   td { border-bottom: 1px solid #CBD5E1; padding: 5px; } .ko { color: #B91C1C; font-weight: 700; } .empty { color: ${GREY}; }
   .sign { display: flex; gap: 30px; margin-top: 26px; } .sign div { flex: 1; border-top: 1px solid ${INK}; padding-top: 4px; color: ${GREY}; }
   </style></head><body>
-  <div class="head"><div><div class="brand">PANIFICIOOS · LABORATORIO</div><h1>${sheet.isToday ? "Foglio di lavoro giornaliero" : "Archivio giornata · Registri HACCP"}</h1></div>
+  <div class="head"><div><div class="brand">MASTROLAB · LABORATORIO</div><h1>${sheet.isToday ? "Foglio di lavoro giornaliero" : "Archivio giornata · Registri HACCP"}</h1></div>
   <div class="meta">Data: <b>${esc(sheet.date)}</b><br/>Turno: <b>${esc(sheet.shift)}</b><br/>Operatore: <b>${esc(sheet.operator)}</b><br/>Laboratorio: ${esc(sheet.lab)}</div></div>
   <h2>Scaletta delle infornate</h2>${table(["Ora", "Operatore", "Prodotto", "Quantità", "Fase"], sheet.schedule.map((r) => [r.time, r.oven, r.product, r.quantity, r.stage]))}
   <h2>Riepilogo impasti</h2>${table(["Prodotto", "Quantità", "Idratazione", "Farina scaricata", "Fase", "Quantità prodotta", "Operatore dichiarato"], sheet.doughs.map((d) => [d.product, d.quantity, d.hydration, d.flour, d.stage, d.produced, d.operator]))}

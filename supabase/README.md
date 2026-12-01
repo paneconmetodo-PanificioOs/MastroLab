@@ -1,4 +1,4 @@
-# Database PanificioOS (Supabase)
+# Database MastroLab (Supabase)
 
 Gli script in `migrations/` vanno eseguiti **in ordine** nel SQL Editor di Supabase quando crei un progetto nuovo.
 

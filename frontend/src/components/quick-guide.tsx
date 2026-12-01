@@ -38,7 +38,7 @@ export function QuickGuide({ visible, isAdmin, onClose }: { visible: boolean; is
           <View style={styles.head}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.brand, fontSize: 11, fontWeight: "900", letterSpacing: 1.1 }}>GUIDA RAPIDA</Text>
-              <Text style={{ color: colors.onSurface, fontSize: 22, fontWeight: "900" }}>{isAdmin ? "Primo avvio del laboratorio" : "Come si usa PanificioOS"}</Text>
+              <Text style={{ color: colors.onSurface, fontSize: 22, fontWeight: "900" }}>{isAdmin ? "Primo avvio del laboratorio" : "Come si usa MastroLab"}</Text>
             </View>
             <IconButton testID="quick-guide-close" icon="close" label="Chiudi" onPress={onClose} />
           </View>

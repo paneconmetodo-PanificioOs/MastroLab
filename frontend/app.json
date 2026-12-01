@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "PanificioOS",
-    "slug": "frontend",
+    "name": "MastroLab",
+    "slug": "mastrolab",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "frontend",
+    "scheme": "mastrolab",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "it.paneconmetodo.panificioos"
+      "bundleIdentifier": "it.paneconmetodo.mastrolab"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "package": "it.paneconmetodo.panificioos"
+      "package": "it.paneconmetodo.mastrolab"
     },
     "web": {
       "bundler": "metro",

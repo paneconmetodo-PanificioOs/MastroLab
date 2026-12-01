@@ -1,5 +1,5 @@
 -- 0001 · Base: laboratori, membri, stato dell'app, regole di sicurezza (applicata)
--- PanificioOS · Fase 1 · Multi-panificio con login e isolamento dei dati
+-- MastroLab · Fase 1 · Multi-panificio con login e isolamento dei dati
 -- Da incollare ed eseguire nel SQL Editor di Supabase (una sola volta).
 
 create extension if not exists pgcrypto with schema extensions;

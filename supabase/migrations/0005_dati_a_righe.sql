@@ -1,4 +1,4 @@
--- PanificioOS · Fase 5 · Dati a righe (lab_items), permessi sulle ricette e giacenze atomiche
+-- MastroLab · Fase 5 · Dati a righe (lab_items), permessi sulle ricette e giacenze atomiche
 -- GIÀ APPLICATO al progetto "PanificioOs" il 30/11/2026. Serve solo per ricostruire un progetto da zero
 -- (eseguirlo dopo schema.sql, fase2_registri.sql, fase3_configurazione.sql e fase4_normative.sql).
 

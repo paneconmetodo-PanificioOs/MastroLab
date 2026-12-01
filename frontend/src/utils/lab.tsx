@@ -16,7 +16,7 @@ export type LabInfo = {
   modules: LabModules;
 };
 
-// Va usato solo dentro l'app: AuthGate la mostra soltanto con un panificio selezionato.
+// Va usato solo dentro l'app: AuthGate la mostra soltanto con un laboratorio selezionato.
 export function useLab(): LabInfo {
   const { membership } = useAuth();
   return useMemo<LabInfo>(() => {

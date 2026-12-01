@@ -1,4 +1,4 @@
-# PanificioOS · Registri e conformità normativa (stato al 25/11/2026)
+# MastroLab · Registri e conformità normativa (stato al 25/11/2026)
 
 Documento di lavoro per te e per il consulente HACCP dei tuoi clienti. Non è un parere legale.
 

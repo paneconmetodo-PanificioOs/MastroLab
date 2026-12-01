@@ -1,4 +1,4 @@
--- PanificioOS · Fase 2 · Registri HACCP a prova di manomissione
+-- MastroLab · Fase 2 · Registri HACCP a prova di manomissione
 -- Da eseguire nel SQL Editor di Supabase DOPO schema.sql (una sola volta).
 --
 -- Principi:

@@ -1,4 +1,4 @@
--- PanificioOS · Fase 3 · Configurazione del laboratorio, inviti e team
+-- MastroLab · Fase 3 · Configurazione del laboratorio, inviti e team
 -- Da eseguire nel SQL Editor di Supabase DOPO schema.sql e fase2_registri.sql (una sola volta).
 
 -- 1) Impostazioni del laboratorio (operatori, celle e soglie) -------------

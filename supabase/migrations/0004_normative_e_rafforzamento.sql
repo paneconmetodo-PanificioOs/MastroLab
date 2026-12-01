@@ -1,4 +1,4 @@
--- PanificioOS · Fase 4 · Aggiornamenti normativi e rafforzamento delle funzioni
+-- MastroLab · Fase 4 · Aggiornamenti normativi e rafforzamento delle funzioni
 -- GIÀ APPLICATO al progetto "PanificioOs" il 27/11/2026. Serve solo per creare un nuovo progetto da zero
 -- (eseguirlo dopo schema.sql, fase2_registri.sql e fase3_configurazione.sql).
 

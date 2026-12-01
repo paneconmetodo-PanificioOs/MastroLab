@@ -1,4 +1,4 @@
-# PanificioOS · Compatibilità Android, iOS, Windows (verifica del codice, 27/11/2026)
+# MastroLab · Compatibilità Android, iOS, Windows (verifica del codice, 27/11/2026)
 
 Verifica fatta leggendo il codice: non ho potuto provare l'app su dispositivi.
 Unica prova reale finora: l'app funziona nel browser, in locale (`yarn web`).

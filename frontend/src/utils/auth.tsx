@@ -78,12 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const tenantRel = Array.isArray(row.tenants) ? row.tenants[0] : row.tenants;
     const next: Membership = {
       tenantId: row.tenant_id,
-      tenantName: tenantRel?.name ?? "Panificio",
+      tenantName: tenantRel?.name ?? "Laboratorio",
       role: row.role,
       displayName: row.display_name,
       settings: tenantRel ? parseSettings(tenantRel.settings) : emptySettings(),
     };
-    setSyncTenant(next.tenantId); // prima di "ready": l'app parte già con il panificio giusto
+    setSyncTenant(next.tenantId); // prima di "ready": l'app parte già con il laboratorio giusto
     setMembership(next);
     setStatus("ready");
   }, []);
@@ -179,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [reloadCurrent]);
 
   const updateLab = useCallback(async (patch: { name?: string; settings?: Partial<LabSettings> }): Promise<AuthResult> => {
-    if (!membership) return { error: "Nessun panificio selezionato." };
+    if (!membership) return { error: "Nessun laboratorio selezionato." };
     const nextSettings: LabSettings = { ...membership.settings, ...(patch.settings ?? {}) };
     const nextName = patch.name !== undefined ? patch.name.trim() : membership.tenantName;
     const { error } = await supabase

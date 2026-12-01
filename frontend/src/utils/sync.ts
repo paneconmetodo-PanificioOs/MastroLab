@@ -287,7 +287,7 @@ function applyRows(current: AppState, rows: DbRow[]): AppState {
 }
 
 async function fetchRows(after: string | null): Promise<DbRow[]> {
-  if (!tenantId) throw new Error("Nessun panificio selezionato");
+  if (!tenantId) throw new Error("Nessun laboratorio selezionato");
   const id = tenantId;
   const out: DbRow[] = [];
   for (let page = 0; page < 40; page += 1) {
@@ -352,7 +352,7 @@ function enqueueDiff(state: AppState): void {
 }
 
 async function sendOp(op: Op): Promise<void> {
-  if (!tenantId) throw new Error("Nessun panificio selezionato");
+  if (!tenantId) throw new Error("Nessun laboratorio selezionato");
   const id = tenantId;
   if (op.op === "upsert") {
     const { error } = await withTimeout((signal) =>
@@ -440,7 +440,7 @@ export function requestConsumption(batchId: string, lines: ConsumeLine[], operat
 /* ---------------- registri HACCP ---------------- */
 
 async function fetchTempLogs(): Promise<TempLog[]> {
-  if (!tenantId) throw new Error("Nessun panificio selezionato");
+  if (!tenantId) throw new Error("Nessun laboratorio selezionato");
   const id = tenantId;
   const from = new Date(Date.now() - tempWindowDays * 86400000).toISOString();
   const rows: Row[] = [];
@@ -497,7 +497,7 @@ async function fetchTempLogs(): Promise<TempLog[]> {
 
 /** Registra l'azione correttiva per un controllo fuori soglia (non conformità). Richiede connessione. */
 export async function recordAction(log: TempLog, action: string, note: string, operator: string): Promise<{ ok: true; log: TempLog } | { ok: false; message: string }> {
-  if (!tenantId) return { ok: false, message: "Nessun panificio selezionato." };
+  if (!tenantId) return { ok: false, message: "Nessun laboratorio selezionato." };
   if (!log.recordId) return { ok: false, message: "Il controllo non è ancora stato salvato nei registri: attendi la sincronizzazione." };
   if (action.trim().length < 3) return { ok: false, message: "Scegli o descrivi l'azione svolta." };
   const intent = intentKey("nc", log.recordId, action, note);
@@ -526,7 +526,7 @@ export async function recordAction(log: TempLog, action: string, note: string, o
 
 /** Rettifica un controllo già registrato: il record originale resta, la rettifica lo sostituisce nell'elenco. Richiede connessione. */
 export async function correctTempLog(original: TempLog, newValue: number, reason: string, operator: string): Promise<{ ok: true; log: TempLog } | { ok: false; message: string }> {
-  if (!tenantId) return { ok: false, message: "Nessun panificio selezionato." };
+  if (!tenantId) return { ok: false, message: "Nessun laboratorio selezionato." };
   if (!original.recordId) return { ok: false, message: "Il controllo non è ancora stato salvato nei registri: attendi la sincronizzazione." };
   if (reason.trim().length < 3) return { ok: false, message: "Scrivi il motivo della rettifica." };
   const intent = intentKey("c", original.recordId, newValue, reason);

@@ -176,7 +176,7 @@ function ExportSection() {
       const data = await exportAllData(membership.tenantId, membership.tenantName);
       const stamp = new Date().toISOString().slice(0, 10);
       const slug = membership.tenantName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "laboratorio";
-      if (kind === "json") await saveTextFile(`panificioos-${slug}-${stamp}.json`, JSON.stringify(data, null, 2), "application/json");
+      if (kind === "json") await saveTextFile(`mastrolab-${slug}-${stamp}.json`, JSON.stringify(data, null, 2), "application/json");
       else await saveTextFile(`registro-temperature-${slug}-${stamp}.csv`, haccpCsv(data.registri_haccp), "text/csv");
       setFeedback({ text: "File pronto.", error: false });
     } catch (error) {
@@ -282,7 +282,7 @@ function AreasSection() {
   return (
     <Card>
       <SectionTitle eyebrow="HACCP" title="Celle, frigoriferi e soglie" />
-      <Hint>Soglie e frequenza dei controlli sono quelle del piano di autocontrollo del tuo laboratorio: PanificioOS non ne propone di predefinite. Con la frequenza impostata, un controllo troppo vecchio compare come «da registrare». Per cambiare una soglia, rimuovi la cella e aggiungila di nuovo.</Hint>
+      <Hint>Soglie e frequenza dei controlli sono quelle del piano di autocontrollo del tuo laboratorio: MastroLab non ne propone di predefinite. Con la frequenza impostata, un controllo troppo vecchio compare come «da registrare». Per cambiare una soglia, rimuovi la cella e aggiungila di nuovo.</Hint>
       {areas.length === 0 ? <Text style={{ color: "#B45309", fontSize: 13, marginBottom: 10 }}>Nessuna cella impostata: finché non ne aggiungi una, gli operatori non possono registrare temperature.</Text> : null}
       {areas.map((item) => <ListRow key={item.area} testID={`area-remove-${item.area}`} title={item.area} subtitle={`Intervallo ammesso ${item.min} / ${item.max} °C${item.everyHours ? ` · controllo ogni ${item.everyHours} h` : " · frequenza non impostata"}`} onRemove={() => void remove(item.area)} />)}
       <View style={[styles.inline, { marginTop: 12 }]}>

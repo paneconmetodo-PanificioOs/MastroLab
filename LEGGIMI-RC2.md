@@ -1,4 +1,4 @@
-# PanificioOS 1.0.0-rc.2 (candidata alla prima versione stabile)
+# MastroLab 1.0.0-rc.2 (candidata alla prima versione stabile)
 
 **Non è ancora la 1.0.0.** Non applicare il tag `v1.0.0`: usa `rc2` come pre-release dopo il collaudo qui sotto.
 

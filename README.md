@@ -1,4 +1,10 @@
-# PanificioOS
+# MastroLab
+
+**Gestionale per laboratori alimentari**
+
+*Il tuo laboratorio. Tutto sotto controllo.*
+
+Un'unica piattaforma per ricette, produzione, magazzino, tracciabilità e sicurezza alimentare.
 
 Strumento per registrare e organizzare il lavoro di un laboratorio di panificazione, pasticceria o gastronomia: ricette, produzione, magazzino con lotti, controlli di temperatura, passaggio consegne, archivio per l'ASL.
 

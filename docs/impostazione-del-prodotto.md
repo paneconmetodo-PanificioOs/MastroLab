@@ -1,4 +1,4 @@
-# PanificioOS · Come impostare il prodotto (appunti, non parere legale)
+# MastroLab · Come impostare il prodotto (appunti, non parere legale)
 
 ## Che cosa vendi
 Uno **strumento per registrare e organizzare** il lavoro di laboratorio (ricette, lotti, temperature, firme, archivio per l'ASL). **Non** vendi un piano HACCP, né una consulenza, né una garanzia di conformità. Il piano di autocontrollo resta dell'operatore alimentare e del suo consulente.
