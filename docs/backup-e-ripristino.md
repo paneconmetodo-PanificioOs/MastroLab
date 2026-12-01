@@ -25,6 +25,8 @@ pg_restore --list mastrolab.dump          # controllo di lettura
 ```
 Il ripristino in un progetto vuoto segue le regole della sezione «Ripristino del database» (punto 2) e «Cosa è stato provato». Se una notte il lavoro fallisce, GitHub invia un'email a chi ha modificato per ultimo la pianificazione: non ignorarla.
 
+**Esito della prima esecuzione (01/12/2026):** completata con successo; copia con 30 tabelle di dati (schemi `public` e `auth`), circa 170 KB, cifrata in circa 40 KB. La decifratura e il ripristino da questo file non sono ancora stati provati.
+
 **Limiti:** una copia al giorno (si può perdere fino a un giorno di dati, contro il ripristino puntuale del piano Pro); GitHub sospende le pianificazioni di un repository dopo 60 giorni senza attività (riattivale da Actions); la prova di ripristino da questi file va fatta una volta, come per i backup di Supabase.
 
 ## Backup
