@@ -1,4 +1,5 @@
 import { intentKey, refFor, releaseRef } from "@/src/utils/pending-ref";
+import { foldRecalls, recallRef, type Recall, type RecallEvent, type RecallRow } from "@/src/utils/recall";
 import { storage } from "@/src/utils/storage";
 import { AppState, TempLog, emptyState } from "@/src/mastrolab-data";
 import type { ConsumeLine } from "@/src/utils/lab-automation";
@@ -522,6 +523,57 @@ export async function recordAction(log: TempLog, action: string, note: string, o
   } catch {
     return { ok: false, message: "Connessione assente: l'azione correttiva richiede la rete. Riprova." };
   }
+}
+
+/** Scrive un evento del richiamo (apertura, comunicazione all'ASL, chiusura) nel registro immutabile. Richiede connessione. */
+export async function recordRecallEvent(recallId: string, event: RecallEvent, data: Record<string, unknown>, note: string, operator: string): Promise<{ ok: true; at: string } | { ok: false; message: string }> {
+  if (!tenantId) return { ok: false, message: "Nessun laboratorio selezionato." };
+  const intent = intentKey("rcl", recallId, event, note);
+  const clientRef = await refFor(intent, "rcl");
+  const at = new Date().toISOString();
+  try {
+    const { error } = await withTimeout((signal) =>
+      supabase
+        .rpc("add_haccp_record", {
+          p_kind: "non_conformita",
+          p_client_ref: clientRef,
+          p_payload: { logRef: recallRef(recallId), type: "richiamo", recallId, event, note: note.trim(), action: `Richiamo: ${event}`, data },
+          p_recorded_at: at,
+          p_declared_operator: operator,
+        })
+        .abortSignal(signal),
+    );
+    await releaseRef(intent);
+    if (error) return { ok: false, message: String(error.message) };
+    return { ok: true, at };
+  } catch {
+    return { ok: false, message: "Connessione assente: il richiamo va nel registro e richiede la rete. Riprova." };
+  }
+}
+
+/** Legge tutti i richiami dal registro, senza limite di giorni (restano consultabili finché il registro è conservato). */
+export async function fetchRecalls(): Promise<Recall[]> {
+  if (!tenantId) throw new Error("Nessun laboratorio selezionato");
+  const id = tenantId;
+  const rows: RecallRow[] = [];
+  for (let page = 0; page < 50; page += 1) {
+    const { data, error } = await withTimeout((signal) =>
+      supabase
+        .from("haccp_records")
+        .select("client_ref, payload, recorded_at, declared_operator")
+        .eq("tenant_id", id)
+        .eq("kind", "non_conformita")
+        .eq("payload->>type", "richiamo")
+        .order("recorded_at", { ascending: false })
+        .range(page * PAGE, page * PAGE + PAGE - 1)
+        .abortSignal(signal),
+    );
+    if (error) throw error;
+    const batch = (data ?? []) as Row[];
+    rows.push(...batch.map((row) => ({ clientRef: String(row.client_ref), payload: (row.payload ?? {}) as Record<string, unknown>, recordedAt: new Date(row.recorded_at).toISOString(), operator: String(row.declared_operator ?? "") })));
+    if (batch.length < PAGE) break;
+  }
+  return foldRecalls(rows);
 }
 
 /** Rettifica un controllo già registrato: il record originale resta, la rettifica lo sostituisce nell'elenco. Richiede connessione. */

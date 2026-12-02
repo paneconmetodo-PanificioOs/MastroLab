@@ -9,6 +9,7 @@ import { exportAllData, haccpCsv, saveTextFile } from "@/src/utils/export-data";
 import { profileLabels, profileModules, type LabModules, type LabProfile } from "@/src/utils/lab-settings";
 import { confirmAsync } from "@/src/utils/confirm";
 import { useLab } from "@/src/utils/lab";
+import { DEFAULT_RECALL_TEMPLATE, recallFieldNames, type RecallProfile } from "@/src/utils/recall";
 import { discardIssues, getLocalSaveError, getSyncIssues, retryIssues, subscribeIssues, type SyncIssue } from "@/src/utils/sync";
 import { supabase } from "@/src/utils/supabase";
 
@@ -145,6 +146,59 @@ function ProfileSection() {
           </Pressable>
         );
       })}
+      <Note feedback={feedback} />
+    </Card>
+  );
+}
+
+const recallFieldLabels: [keyof Omit<RecallProfile, "template">, string][] = [
+  ["businessName", "Ragione sociale"], ["address", "Indirizzo (via, numero, CAP, città)"], ["vatNumber", "Partita IVA"], ["registration", "N. registrazione/riconoscimento sanitario"],
+  ["phone", "Telefono"], ["email", "E-mail"], ["responsible", "Responsabile che firma"], ["aslName", "ASL competente (nome del servizio)"], ["aslPec", "PEC dell'ASL"],
+];
+
+function RecallProfileSection() {
+  const { updateLab } = useAuth();
+  const { colors } = useTheme();
+  const lab = useLab();
+  const [profile, setProfile] = useState<RecallProfile>(lab.settings.recall);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const customised = profile.template.trim().length > 0;
+
+  const save = async () => {
+    setBusy(true);
+    const result = await updateLab({ settings: { recall: profile } });
+    setBusy(false);
+    setFeedback(result.error ? { text: result.error, error: true } : { text: "Dati per i richiami salvati.", error: false });
+  };
+
+  return (
+    <Card>
+      <SectionTitle eyebrow="Richiami e ASL" title="Dati per la comunicazione di richiamo" />
+      <Hint>Si inseriscono nel testo da inviare all&apos;ASL quando apri un richiamo. Il modello è generico e non sostituisce il modulo della tua ASL o Regione: se te lo chiedono, personalizzalo qui sotto.</Hint>
+      {recallFieldLabels.map(([key, label]) => (
+        <View key={key} style={{ marginBottom: 8 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: "800", marginBottom: 4 }}>{label}</Text>
+          <View style={styles.inline}><Input testID={`recall-profile-${key}`} value={profile[key]} onChangeText={(value) => setProfile({ ...profile, [key]: value })} placeholder="" /></View>
+        </View>
+      ))}
+      <Text style={[styles.subTitle, { color: colors.muted }]}>TESTO DELLA COMUNICAZIONE</Text>
+      <Hint>{customised ? "Stai usando un testo personalizzato." : "Stai usando il modello generico."} Nel testo i campi tra doppie graffe, come {"{{lotto}}"}, vengono sostituiti con i dati del richiamo. Campi disponibili: {recallFieldNames.map((name) => `{{${name}}}`).join(", ")}.</Hint>
+      {customised ? (
+        <TextInput
+          testID="recall-profile-template"
+          value={profile.template}
+          onChangeText={(value) => setProfile({ ...profile, template: value })}
+          multiline
+          autoCorrect={false}
+          textAlignVertical="top"
+          style={[styles.input, { minHeight: 220, paddingTop: 10, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]}
+        />
+      ) : null}
+      <View style={[styles.inline, { marginTop: 10 }]}>
+        {customised ? <Button label="Torna al modello generico" kind="outline" testID="recall-template-reset" onPress={() => setProfile({ ...profile, template: "" })} /> : <Button label="Personalizza il testo" kind="outline" testID="recall-template-edit" onPress={() => setProfile({ ...profile, template: DEFAULT_RECALL_TEMPLATE })} />}
+        <Button label="Salva" testID="recall-profile-save" onPress={() => void save()} busy={busy} />
+      </View>
       <Note feedback={feedback} />
     </Card>
   );
@@ -475,6 +529,7 @@ export function SettingsScreen({ onLoadDemo, canLoadDemo }: { onLoadDemo: () => 
       <ProfileSection />
       <OperatorsSection />
       <AreasSection />
+      <RecallProfileSection />
       <TeamSection />
       <ExportSection />
       <SyncIssuesCard />
