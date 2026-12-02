@@ -32,7 +32,7 @@ export type StockItem = { id: string; name: string; qty: number; unit: string; m
 export type ReturnItem = { id?: string; product: string; kg: number; destination: string; at?: string; operator?: string };
 export type StarterType = "Pasta Madre" | "Licoli";
 /** Rinfresco: per la Pasta Madre solida si registrano anche temperatura al cuore e bagnetto/legatura. */
-export type Feeding = { id: string; at: string; starter?: StarterType; ratio: string; ambientTemp: number; coreTemp?: number; binding?: string; ph?: number; notes: string; operator: string };
+export type Feeding = { id: string; at: string; starter?: StarterType; ratio: string; /** Peso del lievito rinfrescato, farina e acqua usate (g) e lotti di farina scaricati dal magazzino. */ starterG?: number; flourG?: number; waterG?: number; flourUsage?: FlourUsage[]; ambientTemp: number; coreTemp?: number; binding?: string; ph?: number; notes: string; operator: string };
 export type TempLog = {
   id: string; area: string; value: number; min: number; max: number; at: string; operator: string;
   /** Presenti solo per i controlli già salvati nei registri. */

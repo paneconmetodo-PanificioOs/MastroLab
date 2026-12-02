@@ -62,4 +62,8 @@ t("flourKgUsed somma solo farine e semole, non sale e lievito", () => {
   assert.strictEqual(Math.round(rm.flourKgUsed(usage) * 1000) / 1000, 5.5);
   assert.strictEqual(rm.flourKgUsed(undefined), 0);
 });
+t("il sale si riconosce per nome (lieviti madre e licoli non lo usano)", () => {
+  for (const name of ["Sale", "sale fino", "Sale marino", "SALE grosso"]) assert.ok(rm.isSaltName(name), name);
+  for (const name of ["Salame", "Farina", "Acqua", "Salsa"]) assert.ok(!rm.isSaltName(name), name);
+});
 console.log(`\n${pass} superati, ${fail} falliti`); process.exit(fail ? 1 : 0);

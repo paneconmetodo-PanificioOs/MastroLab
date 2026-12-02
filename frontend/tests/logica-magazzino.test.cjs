@@ -152,5 +152,32 @@ t("articolo in litri o pezzi: non si scarica e l'avviso lo dice", () => {
   assert.strictEqual(pieces.preview.filter((u) => !u.unmatched && u.ingredient === "Burro").length, 0);
 });
 
+
+console.log("Farina dei rinfreschi");
+t("farina e acqua dal peso del lievito e dal rapporto", () => {
+  assert.deepStrictEqual(lab.feedingAmounts(200, "1:1:0.5"), { flourG: 200, waterG: 100 });
+  assert.deepStrictEqual(lab.feedingAmounts(100, "1:2:2"), { flourG: 200, waterG: 200 });
+  assert.deepStrictEqual(lab.feedingAmounts(150, "1:1:0,45"), { flourG: 150, waterG: 67.5 });
+  assert.strictEqual(lab.feedingAmounts(200, "1:1"), null);
+  assert.strictEqual(lab.feedingAmounts(200, "0:1:1"), null);
+  assert.strictEqual(lab.feedingAmounts(0, "1:1:1"), null);
+});
+t("le farine disponibili escludono scadute, esaurite, in pezzi e il sale", () => {
+  const items = [stock("a", "Farina Tipo 0", 10, "01/01/2099"), stock("b", "Farina Manitoba", 5, "01/01/2000"), stock("c", "Semola rimacinata", 0, "01/01/2099"), stock("d", "Sale fino", 5, "01/01/2099"), stock("e", "Farina integrale", 3, "01/01/2099", "pz"), stock("f", "Farina di segale", 800, "01/01/2099", "g")];
+  assert.deepStrictEqual(lab.flourProducts(items), ["Farina di segale", "Farina Tipo 0"]);
+});
+t("la farina del rinfresco esce dal lotto con la scadenza più vicina e passa al successivo", () => {
+  const items = [stock("tardi", "Farina Tipo 0", 10, "01/06/2099"), stock("presto", "Farina Tipo 0", 0.15, "01/03/2099"), stock("scaduto", "Farina Tipo 0", 50, "01/01/2000")];
+  const plan = lab.planFeedingFlour("Farina Tipo 0", 0.4, items);
+  assert.deepStrictEqual(plan.allocations.map((u) => [u.stockId, u.kg, u.lot, u.ingredient]), [["presto", 0.15, "L-presto", "Farina"], ["tardi", 0.25, "L-tardi", "Farina"]]);
+  assert.strictEqual(plan.shortKg, 0);
+});
+t("farina in grammi: si scarica in kg e il mancante è segnalato", () => {
+  const items = [stock("g1", "Farina di segale", 300, "01/01/2099", "g")];
+  const plan = lab.planFeedingFlour("Farina di segale", 0.5, items);
+  assert.strictEqual(plan.allocations[0].kg, 0.3);
+  assert.strictEqual(plan.shortKg, 0.2);
+  assert.strictEqual(lab.planFeedingFlour("Farina Tipo 0", 1, []).shortKg, 1);
+});
 console.log(`\n${pass} superati, ${fail} falliti`);
 process.exit(fail ? 1 : 0);

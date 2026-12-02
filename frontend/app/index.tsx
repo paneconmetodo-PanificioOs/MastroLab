@@ -162,7 +162,7 @@ export default function Index() {
       <StockSheet item={stockSheet ? state.stock.find((entry) => entry.id === stockSheet.id) ?? stockSheet : null} operator={operator} onClose={() => setStockSheet(null)} />
       {acting ? <ActionForm log={acting} operator={operator} onClose={() => setActing(null)} onSaved={(updated) => updateState((current) => ({ ...current, tempLogs: current.tempLogs.map((item) => (item.id === acting.id ? updated : item)) }))} /> : null}
       {correcting ? <TempCorrectionForm log={correcting} operator={operator} onClose={() => setCorrecting(null)} onSaved={(corrected) => updateState((current) => ({ ...current, tempLogs: current.tempLogs.map((item) => (item.id === correcting.id ? corrected : item)) }))} /> : null}
-      <MastroLabForms kind={form} tempArea={tempArea} recipes={state.recipes} operator={operator} onClose={() => { setForm(null); setTempArea(undefined); }} onSubmit={updateState} />
+      <MastroLabForms kind={form} tempArea={tempArea} recipes={state.recipes} stock={state.stock} operator={operator} onClose={() => { setForm(null); setTempArea(undefined); }} onSubmit={updateState} />
     </View>
   </View>;
 }

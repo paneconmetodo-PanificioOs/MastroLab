@@ -1,5 +1,5 @@
 import { analyzeRecipe, isFlourName } from "@/src/utils/recipe-math";
-import { AppState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, ProductionStage, starterOf, StarterType, TempLog } from "@/src/mastrolab-data";
+import { AppState, currentShift, FlourUsage, StockItem, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, ProductionStage, starterLabel, starterOf, StarterType, TempLog } from "@/src/mastrolab-data";
 import { dayKey, estimateBakeTime, onDay } from "@/src/utils/lab-automation";
 
 export type ScheduleRow = { id: string; time: string; oven: string; product: string; quantity: string; stage: ProductionStage; inOven: boolean };
@@ -42,6 +42,17 @@ const byNewest = <T extends { at?: string }>(a: T, b: T) => new Date(b.at ?? 0).
  * Scaletta e impasti in corso sono mostrati solo per la giornata odierna; per i giorni passati
  * si riportano i lotti creati in quella data.
  */
+const kgText = (value: number) => `${value.toLocaleString("it-IT", { maximumFractionDigits: 3 })} kg`;
+
+/** Righe «lotto usato» da un elenco di scarichi (impasto o rinfresco), con fornitore e DDT presi dal magazzino. */
+function lotRows(label: string, usage: FlourUsage[], stockItems: StockItem[]) {
+  return usage.map((use) => {
+    const stock = use.stockId ? stockItems.find((item) => item.id === use.stockId) : undefined;
+    const source = [stock?.supplier, stock?.ddt ? `DDT ${stock.ddt}` : ""].filter(Boolean).join(" - ");
+    return { batch: label, ingredient: use.ingredient ?? use.name, lot: use.unmatched ? (use.lot === "non scaricato" ? "Non scaricato dal magazzino" : "Non collegato al magazzino") : (use.lot || "—"), expiry: use.expiry ?? stock?.expiry ?? "—", kg: kgText(use.kg), supplier: use.unmatched ? "—" : (source || "—") };
+  });
+}
+
 export function buildDailySheet(state: AppState, operator: string, day: Date = new Date(), labName = "") {
   const now = new Date();
   const isToday = dayKey(day) === dayKey(now);
@@ -65,17 +76,16 @@ export function buildDailySheet(state: AppState, operator: string, day: Date = n
       return { product: batch.product, quantity: batch.quantity, stage: batch.stage, hydration: hydration !== undefined ? `${hydration}%` : "—", flour: flour > 0 ? `${flour.toLocaleString("it-IT")} kg` : "—", operator: batch.operator ?? "—", produced: batch.closedAt ? `${(batch.producedQty ?? 0).toLocaleString("it-IT")} ${batch.producedUnit ?? ""}${batch.wasteKg ? ` · scarti ${batch.wasteKg.toLocaleString("it-IT")} kg` : ""}`.trim() : "non chiuso" };
     }),
     temps: temps.map((log) => ({ area: log.area, value: formatTemp(log.value), range: formatRange(log.min, log.max), ok: tempOk(log), time: formatDateTime(log.at), operator: log.operator, action: (log.actions ?? []).map((item) => item.text).join("; "), correction: log.reason ? `Rettificato (era ${formatTemp(log.previousValue ?? NaN)}): ${log.reason}` : "" })),
-    feedings: feedings.map((item) => ({ starter: starterOf(item) as StarterType, time: formatDateTime(item.at), ratio: item.ratio, temp: `${item.ambientTemp}°C${item.coreTemp !== undefined ? ` (cuore ${item.coreTemp}°C)` : ""}`, extra: starterOf(item) === "Licoli" ? (item.ph ? `pH ${item.ph.toLocaleString("it-IT")}` : "—") : item.binding ?? "—", peak: formatClock(feedingPeak(item).readyAt.toISOString()), operator: item.operator })),
-    // Tracciabilità interna: per ogni impasto del giorno, i lotti di materia prima scaricati dal magazzino.
-    ingredientLots: batches.flatMap((batch) => {
-      const label = `${batch.product} (${batch.quantity})`;
-      if (!batch.flourUsage?.length) return [{ batch: label, ingredient: "—", lot: "Scarico magazzino non ancora effettuato", expiry: "—", kg: "—", supplier: "—" }];
-      return batch.flourUsage.map((use) => {
-        const stock = use.stockId ? state.stock.find((item) => item.id === use.stockId) : undefined;
-        const source = [stock?.supplier, stock?.ddt ? `DDT ${stock.ddt}` : ""].filter(Boolean).join(" - ");
-        return { batch: label, ingredient: use.ingredient ?? use.name, lot: use.unmatched ? "Non collegato al magazzino" : (use.lot || "—"), expiry: use.expiry ?? stock?.expiry ?? "—", kg: `${use.kg.toLocaleString("it-IT", { maximumFractionDigits: 3 })} kg`, supplier: use.unmatched ? "—" : (source || "—") };
-      });
-    }),
+    feedings: feedings.map((item) => ({ starter: starterOf(item) as StarterType, time: formatDateTime(item.at), ratio: item.ratio, temp: `${item.ambientTemp}°C${item.coreTemp !== undefined ? ` (cuore ${item.coreTemp}°C)` : ""}`, extra: starterOf(item) === "Licoli" ? (item.ph ? `pH ${item.ph.toLocaleString("it-IT")}` : "—") : item.binding ?? "—", peak: formatClock(feedingPeak(item).readyAt.toISOString()), operator: item.operator, flour: item.flourG !== undefined ? `${item.flourG.toLocaleString("it-IT")} g${item.flourUsage?.length ? " - lotto " + item.flourUsage.map((use) => use.unmatched ? "non collegato" : use.lot).join(", ") : ""}` : "non registrata" })),
+    // Tracciabilità interna: per ogni impasto e rinfresco del giorno, i lotti di materia prima scaricati dal magazzino.
+    ingredientLots: [
+      ...batches.flatMap((batch) => {
+        const label = `${batch.product} (${batch.quantity})`;
+        if (!batch.flourUsage?.length) return [{ batch: label, ingredient: "—", lot: "Scarico magazzino non ancora effettuato", expiry: "—", kg: "—", supplier: "—" }];
+        return lotRows(label, batch.flourUsage, state.stock);
+      }),
+      ...feedings.flatMap((item) => lotRows(`Rinfresco ${starterLabel(starterOf(item) as StarterType)} (${formatClock(item.at)})`, item.flourUsage ?? [], state.stock)),
+    ],
     // Merci ricevute nel giorno (un passo indietro nella filiera: chi ha fornito cosa, con quale lotto e documento).
     receipts: state.stock.filter((item) => item.receivedAt && onDay(item.receivedAt, day)).sort((a, b) => byNewest({ at: a.receivedAt }, { at: b.receivedAt })).map((item) => ({
       name: item.name, lot: item.lot || "—", expiry: item.expiry || "—",

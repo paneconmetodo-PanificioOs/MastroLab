@@ -113,6 +113,23 @@ const log = { id: "t-1", area: "Cella 1", value: 9, min: 0, max: 5, at: new Date
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(sheet.fileDate));
   });
 
+  await t("i rinfreschi con farina compaiono tra i lotti usati e nella colonna farina", async () => {
+    const now = new Date().toISOString();
+    const state = { ...data.emptyState(),
+      stock: [{ id: "s-9", name: "Farina Tipo 0", qty: 50, unit: "kg", min: 5, lot: "F0-Z", expiry: "30/06/2027", supplier: "Molino Rossi", ddt: "77" }],
+      feedings: [
+        { id: "f-1", at: now, starter: "Pasta Madre", ratio: "1:1:0.5", ambientTemp: 23, coreTemp: 25, binding: "Nessuno", notes: "ok", operator: "Mario", starterG: 200, flourG: 200, waterG: 100, flourUsage: [{ stockId: "s-9", name: "Farina Tipo 0", lot: "F0-Z", kg: 0.2, expiry: "30/06/2027", ingredient: "Farina" }] },
+        { id: "f-2", at: now, starter: "Licoli", ratio: "1:2:2", ambientTemp: 24, notes: "ok", operator: "Mario" } ] };
+    const sheet = daily.buildDailySheet(state, "Mario");
+    const rows = sheet.ingredientLots.filter((row) => /Rinfresco/.test(row.batch));
+    assert.strictEqual(rows.length, 1);
+    assert.ok(/Pasta Madre/.test(rows[0].batch) && rows[0].lot === "F0-Z" && /0,2 kg/.test(rows[0].kg) && /Molino Rossi/.test(rows[0].supplier));
+    const withFlour = sheet.feedings.find((f) => f.starter === "Pasta Madre");
+    const without = sheet.feedings.find((f) => f.starter === "Licoli");
+    assert.ok(/200 g/.test(withFlour.flour) && /F0-Z/.test(withFlour.flour));
+    assert.strictEqual(without.flour, "non registrata");
+  });
+
   console.log(`\n${pass} superati, ${fail} falliti`);
   process.exit(fail ? 1 : 0);
 })();

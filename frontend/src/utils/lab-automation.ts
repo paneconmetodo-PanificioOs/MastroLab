@@ -144,6 +144,50 @@ export function doughGrams(quantity: string): number | null {
   return null;
 }
 
+/**
+ * Farina e acqua (g) di un rinfresco, dal peso del lievito di partenza e dal rapporto «lievito : farina : acqua»
+ * (es. 1:1:0.5 su 200 g → 200 g di farina e 100 g di acqua). Rapporto non leggibile: null.
+ */
+export function feedingAmounts(starterG: number, ratio: string): { flourG: number; waterG: number } | null {
+  const parts = ratio.trim().split(":").map((part) => Number(part.replace(",", ".")));
+  if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part) || part < 0) || parts[0] <= 0) return null;
+  if (!Number.isFinite(starterG) || starterG <= 0) return null;
+  const round = (value: number) => Math.round(value * 10) / 10;
+  return { flourG: round(starterG * parts[1] / parts[0]), waterG: round(starterG * parts[2] / parts[0]) };
+}
+
+/** Articoli di magazzino che si possono usare come farina: farine e semole in kg o g, con giacenza e non scadute. */
+export function flourProducts(stock: StockItem[], today: Date = new Date()): string[] {
+  const start = new Date(today); start.setHours(0, 0, 0, 0);
+  const names = new Set<string>();
+  for (const item of stock) {
+    if (isFlour(item.name) && item.qty > 0 && unitsPerKg(item.unit) !== null && expiryTime(item.expiry) >= start.getTime()) names.add(item.name);
+  }
+  return Array.from(names).sort((a, b) => a.localeCompare(b, "it"));
+}
+
+export type FeedingFlourPlan = { allocations: FlourUsage[]; shortKg: number };
+
+/** Scarico della farina di un rinfresco: lotti non scaduti dell'articolo scelto, dalla scadenza più vicina (FEFO). */
+export function planFeedingFlour(product: string, kg: number, stock: StockItem[], today: Date = new Date()): FeedingFlourPlan {
+  const start = new Date(today); start.setHours(0, 0, 0, 0);
+  const key = product.trim().toLowerCase();
+  const lots = stock
+    .filter((item) => item.name.trim().toLowerCase() === key && item.qty > 0 && unitsPerKg(item.unit) !== null && expiryTime(item.expiry) >= start.getTime())
+    .sort((a, b) => expiryTime(a.expiry) - expiryTime(b.expiry));
+  const allocations: FlourUsage[] = [];
+  let need = Math.round(kg * 1000) / 1000;
+  for (const lot of lots) {
+    if (need <= 0) break;
+    const available = Math.round((lot.qty / (unitsPerKg(lot.unit) ?? 1)) * 1000) / 1000;
+    const take = Math.min(need, available);
+    if (take <= 0) continue;
+    allocations.push({ stockId: lot.id, name: lot.name, lot: lot.lot, kg: take, expiry: lot.expiry, ingredient: "Farina" });
+    need = Math.round((need - take) * 1000) / 1000;
+  }
+  return { allocations, shortKg: need > 0.0005 ? need : 0 };
+}
+
 /** Quantità di un ingrediente da scaricare dal magazzino per un lotto; l'articolo (product) lo sceglie il responsabile nella ricetta. */
 export type ConsumeLine = { ingredient: string; product: string; kg: number };
 

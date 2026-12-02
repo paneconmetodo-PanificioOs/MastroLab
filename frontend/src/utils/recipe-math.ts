@@ -4,6 +4,8 @@ export const isFlourName = (name: string) => /farina|semola/i.test(name);
 // Chili di farina davvero scaricati: lo scarico comprende anche sale, lievito e altri ingredienti, che qui non contano.
 export const flourKgUsed = (usage?: { kg: number; name: string; ingredient?: string; unmatched?: boolean }[]) => (usage ?? []).filter((use) => !use.unmatched && isFlourName(use.ingredient ?? use.name)).reduce((sum, use) => sum + use.kg, 0);
 const isWaterName = (name: string) => /acqua/i.test(name);
+/** Il sale non si usa nei lieviti madre né nei licoli. */
+export const isSaltName = (name: string) => /\bsale\b/i.test(name);
 
 /** Allergeni di un ingrediente: l'elenco nuovo, oppure l'allergene singolo delle ricette salvate in precedenza. */
 export function ingredientAllergens(item: Ingredient): string[] {

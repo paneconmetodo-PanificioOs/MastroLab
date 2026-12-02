@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import type { SetStateAction } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { IconButton } from "@/src/components/mastrolab-ui";
-import { AppState, Batch, bindingOptions, feedRatios, Recipe, returnDestinations, solidRatios, StarterType, TempLog } from "@/src/mastrolab-data";
-import { closeBatch } from "@/src/utils/lab-automation";
+import { AppState, Batch, bindingOptions, feedRatios, FlourUsage, Recipe, returnDestinations, solidRatios, StarterType, starterLabel, StockItem, TempLog } from "@/src/mastrolab-data";
+import { applyUsage, closeBatch, feedingAmounts, flourProducts, matchStockForIngredient, planFeedingFlour, unitsPerKg } from "@/src/utils/lab-automation";
+import { recordMovement } from "@/src/utils/stock";
+import { isFlourName } from "@/src/utils/recipe-math";
 import { createSubmitGuard } from "@/src/utils/submit-guard";
 import { allergenOptions as fullAllergenOptions } from "@/src/components/recipe-editor";
 import { correctTempLog, recordAction } from "@/src/utils/sync";
@@ -79,8 +81,22 @@ function MultiChips({ label, options, values, onToggle, testIDPrefix }: { label:
  * Rinfresco lievito: gestisce sia il Licoli (liquido, rapporto 1:2:2, pH)
  * sia la Pasta Madre solida (rapporto 1:1:0.45, temperatura al cuore, bagnetto/legatura).
  */
-function FeedingForm({ starter, operator, onClose, onSubmit }: { starter: StarterType; operator: string; onClose: () => void; onSubmit: Submit }) {
+function FeedingForm({ starter, operator, recipes, stock, onClose, onSubmit }: { starter: StarterType; operator: string; recipes: Recipe[]; stock: StockItem[]; onClose: () => void; onSubmit: Submit }) {
+  const { colors } = useTheme();
   const solid = starter === "Pasta Madre";
+  const feedingId = useRef(uid("f")).current; // fisso: se l'invio va ripetuto, i movimenti di magazzino non si duplicano
+  const flourChoices = flourProducts(stock);
+  // Farina suggerita: quella della ricetta del lievito (se c'è), altrimenti la prima disponibile.
+  const suggested = (() => {
+    const recipe = recipes.find((item) => item.starter?.type === starter);
+    const flour = recipe?.ingredients.find((item) => isFlourName(item.name));
+    const wanted = flour?.stockName?.trim() || (flour ? matchStockForIngredient(flour.name, stock)?.name : undefined);
+    return wanted && flourChoices.includes(wanted) ? wanted : flourChoices[0] ?? "";
+  })();
+  const [starterG, setStarterG] = useState("");
+  const [flourProduct, setFlourProduct] = useState(suggested);
+  const [busy, setBusy] = useState(false);
+  const [moveFailed, setMoveFailed] = useState(false);
   const [time, setTime] = useState(nowClock());
   const [ratio, setRatio] = useState(solid ? "1:1:0.45" : "1:2:2");
   const [temp, setTemp] = useState("");
@@ -89,8 +105,11 @@ function FeedingForm({ starter, operator, onClose, onSubmit }: { starter: Starte
   const [ph, setPh] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => setError(""), [time, ratio, temp, core, binding, ph, notes]);
-  const save = () => {
+  useEffect(() => { setError(""); setMoveFailed(false); }, [time, ratio, temp, core, binding, ph, notes, starterG, flourProduct]);
+  const grams = parseNum(starterG);
+  const amounts = starterG.trim() !== "" && !Number.isNaN(grams) ? feedingAmounts(grams, ratio) : null;
+  const save = async (withoutStockMove = false) => {
+    if (busy) return;
     const clock = time.trim().match(/^([01]?\d|2[0-3])[:.]([0-5]\d)$/);
     if (!clock) return setError("Inserisci l'orario nel formato HH:MM (es. 04:30).");
     if (!/^\d+(?:[.,]\d+)?(?::\d+(?:[.,]\d+)?){2}$/.test(ratio.trim())) return setError(`Rapporto di rinfresco non valido: usa il formato ${solid ? "1:1:0.45" : "1:2:2"}.`);
@@ -101,20 +120,51 @@ function FeedingForm({ starter, operator, onClose, onSubmit }: { starter: Starte
     const phValue = parseNum(ph);
     if (!solid && ph.trim() && (Number.isNaN(phValue) || phValue < 2.5 || phValue > 7.5)) return setError("pH non valido: deve essere compreso tra 2,5 e 7,5.");
     if (notes.trim().length < 3) return setError("Descrivi alveolatura e forza del lievito nelle note.");
+    if (starterG.trim() !== "" && (Number.isNaN(grams) || grams <= 0 || grams > 20000)) return setError("Peso del lievito non valido: indica i grammi (da 1 a 20000) oppure lascia vuoto.");
+    if (starterG.trim() !== "" && !amounts) return setError("Per calcolare la farina il rapporto deve essere nel formato lievito:farina:acqua (es. 1:1:0.5).");
     const at = new Date();
     at.setHours(Number(clock[1]), Number(clock[2]), 0, 0);
     // Un orario "futuro" indica un rinfresco fatto ieri sera (es. registrato dopo mezzanotte).
     if (at.getTime() - Date.now() > 5 * 60000) at.setDate(at.getDate() - 1);
+
+    // Farina del rinfresco: scarico dal magazzino (dal lotto con la scadenza più vicina) e traccia nel registro.
+    let flourUsage: FlourUsage[] | undefined;
+    if (amounts) {
+      const kg = amounts.flourG / 1000;
+      const plan = flourProduct ? planFeedingFlour(flourProduct, kg, stock) : { allocations: [] as FlourUsage[], shortKg: kg };
+      const notLinked = (value: number, lot: string): FlourUsage => ({ stockId: "", name: flourProduct || "Farina", lot, kg: value, unmatched: true, ingredient: "Farina" });
+      if (withoutStockMove) {
+        flourUsage = [notLinked(kg, "non scaricato")];
+      } else {
+        setBusy(true);
+        const reason = `Rinfresco ${starterLabel(starter)} (rif. ${feedingId})`;
+        for (const use of plan.allocations) {
+          const stockItem = stock.find((item) => item.id === use.stockId);
+          const factor = unitsPerKg(stockItem?.unit ?? "kg") ?? 1;
+          const result = await recordMovement(use.stockId, "scarico", -Math.round(use.kg * factor * 1000) / 1000, reason, operator, `feed-${feedingId}-${use.stockId}`);
+          if (!result.ok) { setBusy(false); setMoveFailed(true); return setError(`Farina non scaricata dal magazzino: ${result.message}`); }
+        }
+        setBusy(false);
+        flourUsage = [...plan.allocations, ...(plan.shortKg > 0 ? [notLinked(plan.shortKg, "non collegato")] : [])];
+      }
+    }
+    const flourInfo = amounts ? { starterG: grams, flourG: amounts.flourG, waterG: amounts.waterG, ...(flourUsage ? { flourUsage } : {}) } : {};
     const record = solid
-      ? { id: uid("f"), at: at.toISOString(), starter, ratio: ratio.trim(), ambientTemp, coreTemp, binding, notes: notes.trim(), operator }
-      : { id: uid("f"), at: at.toISOString(), starter, ratio: ratio.trim(), ambientTemp, ph: ph.trim() ? phValue : undefined, notes: notes.trim(), operator };
-    onSubmit((current) => ({ ...current, feedings: [record, ...current.feedings] }));
+      ? { id: feedingId, at: at.toISOString(), starter, ratio: ratio.trim(), ambientTemp, coreTemp, binding, notes: notes.trim(), operator, ...flourInfo }
+      : { id: feedingId, at: at.toISOString(), starter, ratio: ratio.trim(), ambientTemp, ph: ph.trim() ? phValue : undefined, notes: notes.trim(), operator, ...flourInfo };
+    const used = (flourUsage ?? []).filter((use) => !use.unmatched);
+    onSubmit((current) => ({ ...current, stock: used.length > 0 ? applyUsage(current.stock, used) : current.stock, feedings: [record, ...current.feedings] }));
     onClose();
   };
-  return <FormSheet testID="feeding-form" eyebrow={solid ? "PASTA MADRE SOLIDA · LIEVITO MADRE" : "LICOLI · LIEVITO MADRE LIQUIDO"} title="Registra rinfresco" error={error} submitLabel="Salva rinfresco" onClose={onClose} onSubmit={save}>
+  return <FormSheet testID="feeding-form" eyebrow={solid ? "PASTA MADRE SOLIDA · LIEVITO MADRE" : "LICOLI · LIEVITO MADRE LIQUIDO"} title="Registra rinfresco" error={error} submitLabel={busy ? "Scarico farina…" : "Salva rinfresco"} onClose={onClose} onSubmit={() => { void save(); }}>
     <Field testID="feeding-time" label="Orario rinfresco *" value={time} onChangeText={setTime} placeholder="04:30" />
     <Chips testIDPrefix="feeding-ratio" label="Rapporto rapido" options={solid ? solidRatios : feedRatios} value={ratio} onChange={setRatio} />
     <Field testID="feeding-ratio-input" label="Rapporto di rinfresco (lievito : farina : acqua) *" value={ratio} onChangeText={setRatio} placeholder={solid ? "1:1:0.45" : "1:2:2"} />
+    <Field testID="feeding-starter-g" label="Lievito da rinfrescare (g), per calcolare e scaricare la farina" value={starterG} onChangeText={setStarterG} placeholder="200" numeric hint={amounts ? `Servono ${amounts.flourG.toLocaleString("it-IT")} g di farina e ${amounts.waterG.toLocaleString("it-IT")} g di acqua. Il sale non si usa nei lieviti.` : "Facoltativo. Senza il peso la farina del rinfresco non viene collegata a un lotto."} />
+    {amounts ? (flourChoices.length > 0
+      ? <Chips testIDPrefix="feeding-flour" label="Farina usata (si scarica dal lotto con la scadenza più vicina)" options={flourChoices} value={flourProduct} onChange={setFlourProduct} />
+      : <Text style={{ color: colors.error, fontSize: 12, fontWeight: "800", marginBottom: 10 }}>Nessuna farina disponibile in magazzino: il rinfresco sarà registrato senza lotto di farina.</Text>) : null}
+    {moveFailed ? <Pressable testID="feeding-save-without-stock" onPress={() => { void save(true); }} style={[styles.secondary, { borderColor: colors.borderStrong, marginBottom: 10, flex: 0, minHeight: 40, paddingHorizontal: 12, paddingVertical: 8 }]}><Text style={{ color: colors.onSurface, fontWeight: "800", fontSize: 12 }}>Salva il rinfresco senza scaricare la farina (da registrare a mano nel magazzino)</Text></Pressable> : null}
     <View style={styles.row}>
       <View style={{ flex: 1 }}><Field testID="feeding-temp" label="Temp. ambiente (°C) *" value={temp} onChangeText={setTemp} placeholder="24" numeric /></View>
       {solid
@@ -331,9 +381,9 @@ function SignedBy({ operator }: { operator: string }) {
   return <View style={[styles.signed, { backgroundColor: colors.brandTertiary }]}><Ionicons name="create-outline" size={16} color={colors.onBrandTertiary} /><Text style={{ color: colors.onBrandTertiary, fontSize: 12, fontWeight: "800", flex: 1 }}>Operatore dichiarato: {operator}</Text></View>;
 }
 
-export function MastroLabForms({ kind, recipes, operator, tempArea, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; operator: string; tempArea?: string; onClose: () => void; onSubmit: Submit }) {
-  if (kind === "feeding-licoli") return <FeedingForm starter="Licoli" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
-  if (kind === "feeding-madre") return <FeedingForm starter="Pasta Madre" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
+export function MastroLabForms({ kind, recipes, stock = [], operator, tempArea, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; stock?: StockItem[]; operator: string; tempArea?: string; onClose: () => void; onSubmit: Submit }) {
+  if (kind === "feeding-licoli") return <FeedingForm starter="Licoli" operator={operator} recipes={recipes} stock={stock} onClose={onClose} onSubmit={onSubmit} />;
+  if (kind === "feeding-madre") return <FeedingForm starter="Pasta Madre" operator={operator} recipes={recipes} stock={stock} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "lot") return <LotForm operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "batch") return <BatchForm recipes={recipes} operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "return") return <ReturnForm recipes={recipes} operator={operator} onClose={onClose} onSubmit={onSubmit} />;

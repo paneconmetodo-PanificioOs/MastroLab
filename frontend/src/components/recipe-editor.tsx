@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { IconButton } from "@/src/components/mastrolab-ui";
 import { Ingredient, ProductionStage, Recipe, StarterType, starterLabel, starterTypes } from "@/src/mastrolab-data";
 import { useTheme } from "@/src/theme";
-import { analyzeRecipe, ingredientAllergens } from "@/src/utils/recipe-math";
+import { analyzeRecipe, ingredientAllergens, isSaltName } from "@/src/utils/recipe-math";
 import { MAX_STARTER_DAYS, parseEveryDays, planLabel, starterPresets } from "@/src/utils/starter-schedule";
 import { createSubmitGuard } from "@/src/utils/submit-guard";
 
@@ -73,6 +73,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
     const filled = rows.filter((row) => row.name.trim() !== "" || row.pct.trim() !== "");
     if (filled.length === 0) return setError("Aggiungi almeno un ingrediente.");
     if (filled.length > 30) return setError("Massimo 30 ingredienti.");
+    if (isStarter && filled.some((row) => isSaltName(row.name))) return setError("Nei lieviti madre e nei licoli non si usa il sale: togli «Sale» dagli ingredienti.");
     const ingredients: Ingredient[] = [];
     for (const row of filled) {
       const pct = parseNum(row.pct);
@@ -155,7 +156,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
             <Text style={[styles.label, { color: colors.muted, marginTop: 4 }]}>LIEVITO MADRE O LICOLI</Text>
             <View style={[styles.chips, { marginBottom: 8 }]}>
               {chip("starter-off", "Ricetta normale (va in produzione)", !isStarter, () => setIsStarter(false))}
-              {chip("starter-on", "Solo rinfreschi (non va in forno)", isStarter, () => { setIsStarter(true); if (category !== "Lievito madre") setCategory("Lievito madre"); })}
+              {chip("starter-on", "Solo rinfreschi (non va in forno)", isStarter, () => { setIsStarter(true); setRows((current) => current.filter((row) => !(isSaltName(row.name) && row.pct.trim() === ""))); if (category !== "Lievito madre") setCategory("Lievito madre"); })}
             </View>
             {isStarter ? (
               <View testID="recipe-starter" style={{ marginBottom: 12 }}>
