@@ -343,7 +343,7 @@ export function MastroLabForms({ kind, recipes, operator, onClose, onSubmit }: {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: "flex-end" },
-  webOverlay: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, zIndex: 120 },
+  webOverlay: { position: "fixed" as "absolute", top: 0, bottom: 0, left: 0, right: 0, zIndex: 120 },
   avoid: { width: "100%", maxHeight: "94%", alignSelf: "center", maxWidth: 720 },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 28 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 12 },
