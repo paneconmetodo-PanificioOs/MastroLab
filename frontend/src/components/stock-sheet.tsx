@@ -91,9 +91,9 @@ function Sheet({ item, operator, onClose }: { item: StockItem; operator: string;
               })}
             </View>
             <Text style={[styles.label, { color: colors.muted }]}>{mode === "inventario" ? `QUANTITÀ CONTATA (${item.unit.toUpperCase()}) *` : `QUANTITÀ (${item.unit.toUpperCase()}) *`}</Text>
-            <TextInput testID="stock-amount" value={amount} onChangeText={(v) => { setAmount(v); }} keyboardType="numbers-and-punctuation" placeholder="0" placeholderTextColor={colors.muted} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+            <TextInput testID="stock-amount" value={amount} onChangeText={(v) => { setAmount(v); }} keyboardType="numbers-and-punctuation" placeholder="0" placeholderTextColor={colors.placeholder} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
             <Text style={[styles.label, { color: colors.muted }]}>{mode === "scarico" ? "CAUSALE *" : mode === "carico" ? "NOTA (FORNITORE, DOCUMENTO) — FACOLTATIVA" : "NOTA — FACOLTATIVA"}</Text>
-            <TextInput testID="stock-reason" value={reason} onChangeText={(v) => { setReason(v); }} placeholder={mode === "scarico" ? "Es. prodotto scaduto, prova di lavorazione" : ""} placeholderTextColor={colors.muted} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+            <TextInput testID="stock-reason" value={reason} onChangeText={(v) => { setReason(v); }} placeholder={mode === "scarico" ? "Es. prodotto scaduto, prova di lavorazione" : ""} placeholderTextColor={colors.placeholder} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Operatore dichiarato: {operator}</Text>
             {message ? <Text testID="stock-message" style={{ marginTop: 10, fontWeight: "800", fontSize: 13, color: message.error ? colors.error : colors.success }}>{message.text}</Text> : null}
             <Pressable testID="stock-submit" disabled={busy} onPress={() => { guard(() => void submit()); }} style={[styles.primary, { backgroundColor: colors.action, opacity: busy ? 0.7 : 1 }]}>

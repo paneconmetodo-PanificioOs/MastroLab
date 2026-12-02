@@ -53,7 +53,7 @@ function Field({ label, value, onChangeText, placeholder, numeric, multiline, te
   const { colors } = useTheme();
   return <View style={styles.field}>
     <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
-    <TextInput testID={testID} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.muted} keyboardType={numeric ? "decimal-pad" : "default"} multiline={multiline} style={[styles.input, multiline ? styles.multiline : null, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+    <TextInput testID={testID} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.placeholder} keyboardType={numeric ? "decimal-pad" : "default"} multiline={multiline} style={[styles.input, multiline ? styles.multiline : null, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
     {hint ? <Text style={[styles.hint, { color: colors.muted }]}>{hint}</Text> : null}
   </View>;
 }

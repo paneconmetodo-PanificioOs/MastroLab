@@ -123,7 +123,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
   const field = (label: string, value: string, onChange: (v: string) => void, opts?: { placeholder?: string; numeric?: boolean; testID?: string }) => (
     <View style={{ marginBottom: 12 }}>
       <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
-      <TextInput testID={opts?.testID} value={value} onChangeText={onChange} placeholder={opts?.placeholder} placeholderTextColor={colors.muted} keyboardType={opts?.numeric ? "numbers-and-punctuation" : "default"} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+      <TextInput testID={opts?.testID} value={value} onChangeText={onChange} placeholder={opts?.placeholder} placeholderTextColor={colors.placeholder} keyboardType={opts?.numeric ? "numbers-and-punctuation" : "default"} style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
     </View>
   );
 
@@ -170,7 +170,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
                 {customOn ? (
                   <View style={{ marginBottom: 4 }}>
                     <Text style={[styles.label, { color: colors.muted }]}>OGNI QUANTI GIORNI</Text>
-                    <TextInput testID="starter-custom-days" value={customDays} onChangeText={setCustomDays} placeholder={`Es. 3 (da 1 a ${MAX_STARTER_DAYS})`} placeholderTextColor={colors.muted} keyboardType="number-pad" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                    <TextInput testID="starter-custom-days" value={customDays} onChangeText={setCustomDays} placeholder={`Es. 3 (da 1 a ${MAX_STARTER_DAYS})`} placeholderTextColor={colors.placeholder} keyboardType="number-pad" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
                   </View>
                 ) : null}
                 <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{(customOn ? parseEveryDays(customDays) : everyDays) ? `Frequenza scelta: ${planLabel((customOn ? parseEveryDays(customDays) : everyDays) as number)}` : "Inserisci ogni quanti giorni."}</Text>
@@ -184,7 +184,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
               {timedStages.map(({ stage, label }) => (
                 <View key={stage} style={{ width: "47%" }}>
                   <Text style={[styles.label, { color: colors.muted }]}>{label.toUpperCase()}</Text>
-                  <TextInput testID={`stage-minutes-${stage}`} value={minutes[stage] ?? ""} onChangeText={(v) => setMinutes((current) => ({ ...current, [stage]: v }))} placeholder="min" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                  <TextInput testID={`stage-minutes-${stage}`} value={minutes[stage] ?? ""} onChangeText={(v) => setMinutes((current) => ({ ...current, [stage]: v }))} placeholder="min" placeholderTextColor={colors.placeholder} keyboardType="numbers-and-punctuation" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
                 </View>
               ))}
             </View>
@@ -198,8 +198,8 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
               return (
                 <View key={index} style={[styles.rowBox, { borderColor: colors.border, backgroundColor: colors.surfaceSecondary }]}>
                   <View style={styles.rowTop}>
-                    <TextInput testID={`ingredient-name-${index}`} value={row.name} onChangeText={(v) => setRow(index, { name: v })} placeholder="Ingrediente" placeholderTextColor={colors.muted} style={[styles.input, { flex: 2, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
-                    <TextInput testID={`ingredient-pct-${index}`} value={row.pct} onChangeText={(v) => setRow(index, { pct: v })} placeholder="%" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" style={[styles.input, { flex: 1, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                    <TextInput testID={`ingredient-name-${index}`} value={row.name} onChangeText={(v) => setRow(index, { name: v })} placeholder="Ingrediente" placeholderTextColor={colors.placeholder} style={[styles.input, { flex: 2, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                    <TextInput testID={`ingredient-pct-${index}`} value={row.pct} onChangeText={(v) => setRow(index, { pct: v })} placeholder="%" placeholderTextColor={colors.placeholder} keyboardType="numbers-and-punctuation" style={[styles.input, { flex: 1, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
                     <Pressable accessibilityLabel="Rimuovi ingrediente" onPress={() => { setRows((current) => current.filter((_, i) => i !== index)); setOpenRow(null); }} hitSlop={8} style={styles.iconBtn}><Ionicons name="trash-outline" size={19} color={colors.error} /></Pressable>
                   </View>
                   <Pressable testID={`ingredient-details-${index}`} onPress={() => setOpenRow(open ? null : index)} style={styles.allergenToggle}>
@@ -212,7 +212,7 @@ function EditorSheet({ recipe, stockNames, onClose, onSave, onDelete }: { recipe
                       <Text style={[styles.label, { color: colors.muted, marginTop: 6 }]}>ALLERGENI (uno o più)</Text>
                       <View style={styles.chips}>{allergenOptions.map((option) => chip(option, option, row.allergens.includes(option), () => setRow(index, { allergens: toggle(row.allergens, option) }), true))}</View>
                       <Text style={[styles.label, { color: colors.muted, marginTop: 12 }]}>PREFERMENTO · idratazione % (lascia vuoto se non lo è)</Text>
-                      <TextInput testID={`ingredient-pre-${index}`} value={row.pre} onChangeText={(v) => setRow(index, { pre: v })} placeholder="Es. 100 per il licoli, 44 per la biga" placeholderTextColor={colors.muted} keyboardType="numbers-and-punctuation" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
+                      <TextInput testID={`ingredient-pre-${index}`} value={row.pre} onChangeText={(v) => setRow(index, { pre: v })} placeholder="Es. 100 per il licoli, 44 per la biga" placeholderTextColor={colors.placeholder} keyboardType="numbers-and-punctuation" style={[styles.input, { backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]} />
                       <Text style={[styles.label, { color: colors.muted, marginTop: 12 }]}>SCARICA DAL MAGAZZINO</Text>
                       <View style={styles.chips}>
                         {chip("auto", "Automatico / nessuno", row.stockName === "", () => setRow(index, { stockName: "" }))}

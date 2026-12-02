@@ -38,7 +38,7 @@ function Input({ value, onChangeText, placeholder, numeric, flex, testID }: { va
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor={colors.muted}
+      placeholderTextColor={colors.placeholder}
       keyboardType={numeric ? "numbers-and-punctuation" : "default"}
       autoCorrect={false}
       style={[styles.input, { flex: flex ?? 1, backgroundColor: colors.surfaceTertiary, color: colors.onSurface, borderColor: colors.border }]}
