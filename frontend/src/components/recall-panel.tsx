@@ -7,8 +7,8 @@ import { useTheme } from "@/src/theme";
 import { useLab } from "@/src/utils/lab";
 import { printHtml } from "@/src/utils/print-html";
 import {
-  hazardLabels, newRecallId, recallImpact, recallPrintHtml, recallStatus, renderRecallText,
-  type Recall, type RecallDraft, type RecallHazard,
+  hazardLabels, measureHints, measureLabels, newRecallId, recallImpact, recallPrintHtml, recallStatus, renderRecallText,
+  type Recall, type RecallDraft, type RecallHazard, type RecallMeasure,
 } from "@/src/utils/recall";
 import { shareText } from "@/src/utils/share-text";
 import { recordMovement } from "@/src/utils/stock";
@@ -17,7 +17,8 @@ import { fetchRecalls, recordRecallEvent } from "@/src/utils/sync";
 const fmt = (value: number) => value.toLocaleString("it-IT", { maximumFractionDigits: 3 });
 const day = (iso: string) => (iso ? new Date(iso).toLocaleDateString("it-IT") : "");
 const hazards = Object.keys(hazardLabels) as RecallHazard[];
-const emptyDraft = (): RecallDraft => ({ hazard: "microbiologico", reason: "", source: "", distribution: "", actions: "" });
+const measures = Object.keys(measureLabels) as RecallMeasure[];
+const emptyDraft = (): RecallDraft => ({ hazard: "microbiologico", measure: "ritiro", reason: "", source: "", distribution: "", actions: "", consumerInfo: "" });
 
 function Btn({ label, onPress, kind = "primary", busy, testID }: { label: string; onPress: () => void; kind?: "primary" | "outline" | "danger"; busy?: boolean; testID?: string }) {
   const { colors } = useTheme();
@@ -66,8 +67,13 @@ function ImpactView({ impact }: { impact: ReturnType<typeof recallImpact> }) {
       <Text style={{ color: colors.onSurface, fontSize: 13, marginTop: 8, fontWeight: "900" }}>Rinfreschi con questo lotto: {impact.feedings.length}</Text>
       {impact.feedings.map((hit) => <Text key={hit.feedingId} style={{ color: colors.muted, fontSize: 12 }}>· {hit.starter}, {day(hit.at)}, {fmt(hit.kg)} kg</Text>)}
       {impact.untracked.length > 0 ? (
-        <Text style={{ color: colors.warning, fontSize: 12, marginTop: 8, fontWeight: "800" }}>
-          Attenzione: {impact.untracked.length} impasti dopo l&apos;arrivo del lotto non hanno scarico di magazzino ({impact.untracked.slice(0, 3).map((item) => item.product).join(", ")}{impact.untracked.length > 3 ? "…" : ""}). Controlla a mano se hanno usato questo lotto.
+        <Text testID="recall-untracked" style={{ color: colors.warning, fontSize: 12, marginTop: 8, fontWeight: "800" }}>
+          Da verificare: {impact.untracked.length} impasti dopo l&apos;arrivo del lotto potrebbero averlo usato, ma non risulta lo scarico di questo lotto ({impact.untracked.slice(0, 3).map((item) => item.product).join(", ")}{impact.untracked.length > 3 ? "…" : ""}). Controllali a mano.
+        </Text>
+      ) : null}
+      {impact.untrackedFeedings.length > 0 ? (
+        <Text testID="recall-untracked-feedings" style={{ color: colors.warning, fontSize: 12, marginTop: 8, fontWeight: "800" }}>
+          Da verificare: {impact.untrackedFeedings.length} rinfreschi di lievito dopo l&apos;arrivo della farina non hanno il lotto collegato. Se hai usato questa farina, vanno considerati coinvolti.
         </Text>
       ) : null}
     </View>
@@ -80,6 +86,8 @@ function NewRecall({ state, operator, onDone, onCancel }: { state: AppState; ope
   const [item, setItem] = useState<StockItem | null>(null);
   const [draft, setDraft] = useState<RecallDraft>(emptyDraft());
   const [block, setBlock] = useState(true);
+  const [where, setWhere] = useState("");
+  const [recallId] = useState(() => newRecallId());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -92,23 +100,24 @@ function NewRecall({ state, operator, onDone, onCancel }: { state: AppState; ope
   const open = async () => {
     if (!item || !impact) return;
     if (draft.reason.trim().length < 5) return setError("Descrivi il motivo del richiamo (almeno poche parole).");
+    if (draft.measure !== "ritiro" && draft.consumerInfo.trim().length < 3) return setError("Scrivi cosa comunichi ai consumatori e dove.");
+    if (block && impact.qtyRemaining > 0 && where.trim().length < 3) return setError("Scrivi dove hai isolato la merce residua: lo scarico a magazzino non basta a provare che sia stata separata.");
     setBusy(true);
     setError("");
-    const recallId = newRecallId();
-    const result = await recordRecallEvent(recallId, "apertura", { impact, ...draft }, draft.reason, operator);
-    if (!result.ok) { setBusy(false); return setError(result.message); }
-    let actions = draft.actions;
+    let actions = draft.actions.trim();
+    // Prima la giacenza (riferimenti stabili, quindi un secondo tentativo non scarica due volte), poi la registrazione con l'esito vero.
     if (block && impact.qtyRemaining > 0) {
-      let failed = "";
       for (const row of impact.stockRows.filter((entry) => entry.qty > 0)) {
         const moved = await recordMovement(row.id, "scarico", -row.qty, `Richiamo ${recallId}: giacenza bloccata`, operator, `rcl-${recallId}-${row.id}`);
-        if (!moved.ok) failed = moved.message;
+        if (!moved.ok) { setBusy(false); return setError(`Scarico del lotto non riuscito: ${moved.message}. Riprova, oppure togli la spunta e apri il richiamo senza scarico (isola la merce a mano).`); }
       }
-      actions = `${actions.trim() ? `${actions.trim()}. ` : ""}${failed ? "Giacenza residua da isolare a mano (scarico non riuscito)." : `Giacenza residua (${fmt(impact.qtyRemaining)} ${impact.unit}) tolta dal magazzino e isolata.`}`;
-      if (failed) setError(`Richiamo registrato, ma lo scarico del lotto non è riuscito: ${failed}`);
+      actions = `${actions ? `${actions}. ` : ""}Giacenza residua (${fmt(impact.qtyRemaining)} ${impact.unit}) tolta dal magazzino e isolata: ${where.trim()}.`;
     }
+    const final: RecallDraft = { ...draft, actions };
+    const result = await recordRecallEvent(recallId, "apertura", { impact, ...final }, draft.reason, operator);
     setBusy(false);
-    onDone({ id: recallId, openedAt: result.at, operator, impact, ...draft, actions });
+    if (!result.ok) return setError(result.message);
+    onDone({ id: recallId, openedAt: result.at, operator, impact, ...final });
   };
 
   return (
@@ -129,6 +138,15 @@ function NewRecall({ state, operator, onDone, onCancel }: { state: AppState; ope
       ) : impact ? (
         <View>
           <ImpactView impact={impact} />
+          <Text style={[styles.sub, { color: colors.muted }]}>MISURA</Text>
+          <View style={styles.chips}>
+            {measures.map((key) => (
+              <Pressable key={key} testID={`recall-measure-${key}`} onPress={() => setDraft({ ...draft, measure: key })} style={[styles.chip, { borderColor: draft.measure === key ? colors.brand : colors.border, backgroundColor: draft.measure === key ? colors.brand : "transparent" }]}>
+                <Text style={{ color: draft.measure === key ? colors.onAction : colors.onSurface, fontWeight: "800", fontSize: 12 }}>{measureLabels[key]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6 }}>{measureHints[draft.measure]}</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>MOTIVO</Text>
           <View style={styles.chips}>
             {hazards.map((key) => (
@@ -141,6 +159,7 @@ function NewRecall({ state, operator, onDone, onCancel }: { state: AppState; ope
           <Field testID="recall-reason" label="Cosa è successo" value={draft.reason} onChangeText={(reason) => setDraft({ ...draft, reason })} multiline placeholder="Es. il fornitore segnala presenza di corpi estranei nel lotto" />
           <Field testID="recall-source" label="Chi ha segnalato / riferimento (avviso fornitore, RASFF, ASL…)" value={draft.source} onChangeText={(source) => setDraft({ ...draft, source })} />
           <Field testID="recall-distribution" label="Dove è andato il prodotto finito (vendita al banco, clienti, altri negozi)" value={draft.distribution} onChangeText={(distribution) => setDraft({ ...draft, distribution })} multiline />
+          {draft.measure !== "ritiro" ? <Field testID="recall-consumer" label="Cosa dici ai consumatori (non consumare, riportare il prodotto, rimborso…) e dove lo comunichi (cartello, sito, social)" value={draft.consumerInfo} onChangeText={(consumerInfo) => setDraft({ ...draft, consumerInfo })} multiline /> : null}
           <Field testID="recall-actions" label="Azioni già fatte (avviso ai clienti, cartello in negozio, ritiro…)" value={draft.actions} onChangeText={(actions) => setDraft({ ...draft, actions })} multiline />
           {impact.qtyRemaining > 0 ? (
             <Pressable testID="recall-block" onPress={() => setBlock(!block)} style={[styles.row, { marginBottom: 10 }]}>
@@ -148,6 +167,7 @@ function NewRecall({ state, operator, onDone, onCancel }: { state: AppState; ope
               <Text style={{ color: colors.onSurface, fontSize: 13, flex: 1 }}>Togli dal magazzino la giacenza residua ({fmt(impact.qtyRemaining)} {impact.unit}) così non viene più usata</Text>
             </Pressable>
           ) : null}
+          {block && impact.qtyRemaining > 0 ? <Field testID="recall-where" label="Dove hai isolato la merce residua (cella, ripiano, cartello «NON USARE»)" value={where} onChangeText={setWhere} /> : null}
           {error ? <Text testID="recall-error" style={{ color: colors.error, fontWeight: "800", fontSize: 12, marginBottom: 8 }}>{error}</Text> : null}
           <View style={styles.row}>
             <Btn testID="recall-open" label="Apri il richiamo" onPress={() => void open()} busy={busy} />
@@ -194,7 +214,7 @@ function RecallDetail({ recall, operator, onBack, onChanged }: { recall: Recall;
         <Text style={{ color: colors.muted, fontSize: 12 }}>Aperto il {day(recall.openedAt)}{recall.operator ? ` da ${recall.operator}` : ""}</Text>
       </View>
       <ImpactView impact={recall.impact} />
-      <Text style={{ color: colors.onSurface, fontSize: 13, marginTop: 10 }}><Text style={{ fontWeight: "900" }}>{hazardLabels[recall.hazard]}.</Text> {recall.reason}</Text>
+      <Text style={{ color: colors.onSurface, fontSize: 13, marginTop: 10 }}><Text style={{ fontWeight: "900" }}>{measureLabels[recall.measure]} · {hazardLabels[recall.hazard]}.</Text> {recall.reason}</Text>
       {recall.communicatedAt ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6 }}>Comunicato all&apos;ASL il {day(recall.communicatedAt)}{recall.communicatedNote ? ` (${recall.communicatedNote})` : ""}</Text> : null}
       {recall.closedAt ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>Chiuso il {day(recall.closedAt)}{recall.closeNote ? `: ${recall.closeNote}` : ""}</Text> : null}
 

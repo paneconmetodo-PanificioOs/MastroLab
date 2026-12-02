@@ -32,7 +32,27 @@ t("trova i rinfreschi e somma i kg usati", () => {
 });
 t("segnala gli impasti dopo l'arrivo senza scarico di magazzino, non quelli precedenti", () => {
   const impact = rc.recallImpact(item, batches, feedings);
-  assert.deepStrictEqual(impact.untracked.map((u) => u.batchId), ["b4", "b6"].filter((id) => id === "b4"));
+  assert.deepStrictEqual(impact.untracked.map((u) => u.batchId), ["b4", "b6"]);
+});
+t("un ingrediente rimasto «non collegato» con lo stesso nome fa segnalare l'impasto (b6)", () => {
+  const impact = rc.recallImpact(item, [batches[5]], []);
+  assert.deepStrictEqual(impact.untracked.map((u) => u.batchId), ["b6"]);
+});
+t("se la ricetta prevede la farina ma nessun lotto di farina risulta scaricato, l'impasto è da verificare", () => {
+  const batch = { id: "b7", product: "Pane", quantity: "1", stage: "Sfornato", createdAt: "2026-11-26T05:00:00.000Z", flourUsage: [{ stockId: "sale", name: "Sale fino", lot: "S1", kg: 0.2 }], recipeSnapshot: { name: "Pane", capturedAt: "x", ingredients: [{ name: "Farina tipo 0", grams: 1000, baker: 100 }, { name: "Sale", grams: 20, baker: 2 }] } };
+  assert.deepStrictEqual(rc.recallImpact(item, [batch], []).untracked.map((u) => u.batchId), ["b7"]);
+});
+t("un impasto che ha usato un altro lotto della stessa farina non è coinvolto né da verificare", () => {
+  const batch = { id: "b8", product: "Pane", quantity: "1", stage: "Sfornato", createdAt: "2026-11-26T05:00:00.000Z", flourUsage: [{ stockId: "altro-lotto", name: "Farina tipo 0", lot: "ZZZ", kg: 5 }], recipeSnapshot: { name: "Pane", capturedAt: "x", ingredients: [{ name: "Farina tipo 0", grams: 1000, baker: 100 }] } };
+  const impact = rc.recallImpact(item, [batch], []);
+  assert.strictEqual(impact.batches.length, 0);
+  assert.strictEqual(impact.untracked.length, 0);
+});
+t("i rinfreschi senza lotto collegato dopo l'arrivo di una farina sono da verificare; con un'altra materia prima no", () => {
+  const old = [{ id: "f3", at: "2026-11-26T07:00:00.000Z", starter: "Licoli", ratio: "1:2:2", ambientTemp: 22, notes: "", operator: "A" }, { id: "f4", at: "2026-11-10T07:00:00.000Z", ratio: "1:1:1", ambientTemp: 22, notes: "", operator: "A" }];
+  assert.deepStrictEqual(rc.recallImpact(item, [], old).untrackedFeedings.map((f) => f.feedingId), ["f3"]);
+  const yeast = { ...item, id: "y", name: "Lievito di birra" };
+  assert.strictEqual(rc.recallImpact(yeast, [], old).untrackedFeedings.length, 0);
 });
 t("riconosce il lotto anche con un altro id, se nome e numero di lotto coincidono", () => {
   const impact = rc.recallImpact(item, [{ id: "x", product: "P", quantity: "1", stage: "Sfornato", createdAt: "2026-11-25T05:00:00.000Z", flourUsage: [use("vecchio-id", 2, { lot: "L123" })] }], []);
@@ -55,13 +75,20 @@ t("la giacenza residua e quella ricevuta vengono dal magazzino", () => {
 console.log("Richiami: registro");
 const impact = rc.recallImpact(item, batches, feedings);
 const row = (id, at, payload) => ({ clientRef: id + at, payload: { type: "richiamo", recallId: id, ...payload }, recordedAt: at, operator: "Mario" });
-const open = (id, at) => row(id, at, { event: "apertura", data: { impact, hazard: "fisico", reason: "Corpi estranei", source: "Avviso fornitore", distribution: "Solo banco", actions: "Cartello" } });
+const open = (id, at) => row(id, at, { event: "apertura", data: { impact, hazard: "fisico", measure: "entrambi", reason: "Corpi estranei", source: "Avviso fornitore", distribution: "Solo banco", actions: "Cartello", consumerInfo: "Non consumare, riportare in negozio" } });
 t("ricostruisce apertura, comunicazione e chiusura", () => {
   const list = rc.foldRecalls([open("R1", "2026-12-01T10:00:00.000Z"), row("R1", "2026-12-01T11:00:00.000Z", { event: "comunicazione_asl", note: "PEC inviata" }), row("R1", "2026-12-02T09:00:00.000Z", { event: "chiusura", note: "Lotto ritirato" })]);
   assert.strictEqual(list.length, 1);
   assert.strictEqual(rc.recallStatus(list[0]), "chiuso");
   assert.strictEqual(list[0].communicatedNote, "PEC inviata");
   assert.strictEqual(list[0].impact.batches.length, 2);
+});
+t("un richiamo aperto con una versione precedente dell'app si legge ancora (misura «ritiro», elenchi vuoti)", () => {
+  const { untracked, untrackedFeedings, stockRows, ...old } = impact;
+  const list = rc.foldRecalls([row("OLD", "2026-12-01T10:00:00.000Z", { event: "apertura", data: { impact: old, hazard: "fisico", reason: "x", source: "", distribution: "", actions: "" } })]);
+  assert.strictEqual(list[0].measure, "ritiro");
+  assert.deepStrictEqual(list[0].impact.untrackedFeedings, []);
+  assert.strictEqual(list[0].consumerInfo, "");
 });
 t("lo stato segue gli eventi anche se arrivano in disordine", () => {
   const list = rc.foldRecalls([row("R1", "2026-12-01T11:00:00.000Z", { event: "comunicazione_asl", note: "x" }), open("R1", "2026-12-01T10:00:00.000Z")]);
@@ -87,6 +114,15 @@ const profile = { ...rc.emptyRecallProfile(), businessName: "Panificio Rossi Srl
 t("il testo generico contiene lotto, fornitore, motivo e prodotti derivati", () => {
   const text = rc.renderRecallText(recall, profile, new Date("2026-12-02T10:00:00Z"));
   for (const part of ["L123", "Molino Bianchi", "DDT-88", "Corpi estranei", "Pane comune", "Pizza", "Pasta Madre Solida", "Panificio Rossi Srl", "ASL Roma 1 - SIAN", "art. 19", "Roma"]) assert.ok(text.includes(part), part);
+});
+t("il testo distingue ritiro e richiamo e riporta l'informazione ai consumatori", () => {
+  const both = rc.renderRecallText(recall, profile);
+  assert.ok(both.includes("ritiro dal mercato e richiamo dai consumatori"));
+  assert.ok(both.includes("Non consumare, riportare in negozio"));
+  const only = rc.renderRecallText({ ...recall, measure: "ritiro", consumerInfo: "" }, profile);
+  assert.ok(only.includes("procedura di ritiro dal mercato prevista"));
+  assert.ok(only.includes("non prevista"));
+  assert.ok(!only.includes("richiamo dai consumatori"));
 });
 t("i dati mancanti restano evidenti come «da completare»", () => {
   const text = rc.renderRecallText(recall, rc.emptyRecallProfile());

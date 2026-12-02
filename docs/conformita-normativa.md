@@ -1,4 +1,4 @@
-# MastroLab · Registri e conformità normativa (stato al 25/11/2026)
+# MastroLab · Registri e conformità normativa (aggiornato al 02/12/2026)
 
 Documento di lavoro per te e per il consulente HACCP dei tuoi clienti. Non è un parere legale.
 
@@ -22,7 +22,9 @@ Documento di lavoro per te e per il consulente HACCP dei tuoi clienti. Non è un
 | Funzionamento offline | Le registrazioni fatte senza rete restano in coda sul dispositivo e partono al ritorno della connessione |
 | Separazione tra clienti | Ogni laboratorio vede solo i propri registri |
 
-## Cosa c'è già e cosa manca
-- **Già attivo:** controlli di temperatura (celle e frigoriferi).
-- **Prossimi registri:** ricevimento merci con lotto e scadenza, sanificazione, non conformità con azione correttiva, formazione del personale, matrice allergeni per ricetta.
-- **Prima dei clienti:** pannello per rettificare un record, esportazione dei registri con verifica dell'integrità per l'ASL, informativa privacy e contratto con i clienti.
+## Cosa c'è già e cosa manca (02/12/2026)
+- **Già attivo:** controlli di temperatura con azioni correttive e rettifiche; magazzino con lotto fornitore, scadenza, fornitore e DDT; scarico FEFO dei lotti negli impasti e nei rinfreschi del lievito madre (rintracciabilità un passo indietro e dentro il laboratorio); scheda allergeni per ricetta; foglio di lavoro in PDF con merci ricevute e lotti usati; **richiami**: dal lotto di una materia prima si trovano impasti e rinfreschi coinvolti, il richiamo (ritiro e/o richiamo ai consumatori) si registra con apertura, comunicazione all'ASL e chiusura, e si prepara un testo generico per l'ASL (non è il modulo ufficiale, va controllato).
+- **Non ancora attivo, anche se la tabella dei registri lo prevede:** ricevimento merci come registrazione HACCP autonoma (oggi il ricevimento si ricostruisce dal carico di magazzino), sanificazione, formazione del personale, verifica periodica. Il server controlla in modo specifico solo temperature e non conformità: i controlli sugli altri tipi vanno aggiunti insieme ai relativi moduli.
+- **Mancano (non è obbligo di registrare i singoli consumatori):** registro delle consegne ad altre imprese (cliente, prodotto, lotto di produzione, quantità, data, DDT) per la rintracciabilità un passo avanti (art. 18 par. 3); collegamento lotto di produzione ↔ prodotto finito ↔ destinatario; scheda allergeni consultabile al banco (art. 19 D.Lgs. 231/2017).
+- **Limiti da dire ai clienti:** la catena di impronte (SHA-256) rende rilevabile una modifica ai registri, ma non è una firma elettronica qualificata né una marca temporale qualificata: non va presentata come registro «legalmente non falsificabile». L'operatore è un nome dichiarato: per attribuire le azioni alla persona serve un account per ciascun addetto. Il ripristino da copia di sicurezza non è ancora stato provato su un progetto vuoto.
+- **Prima dei clienti:** esportazione dei registri con verifica dell'integrità per l'ASL, informativa privacy e contratto con i clienti, prova di ripristino, prova di sicurezza con più utenti.

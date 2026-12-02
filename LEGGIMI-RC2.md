@@ -1,3 +1,5 @@
+> **Documento storico della versione RC2 (1 dicembre 2026).** I numeri e le istruzioni qui sotto valgono per quella consegna: il codice attuale ha 12 gruppi di prove (186 verifiche) e include `package.json`, `app.json` e le risorse. Lo stato aggiornato è in `docs/conformita-normativa.md`.
+
 # MastroLab 1.0.0-rc.2 (candidata alla prima versione stabile)
 
 **Non è ancora la 1.0.0.** Non applicare il tag `v1.0.0`: usa `rc2` come pre-release dopo il collaudo qui sotto.
