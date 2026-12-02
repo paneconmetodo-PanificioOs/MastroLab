@@ -21,7 +21,7 @@ export function useLab(): LabInfo {
   const { membership } = useAuth();
   return useMemo<LabInfo>(() => {
     if (!membership) {
-      return { labName: "Laboratorio", role: "operatore", isAdmin: false, accountName: "", settings: emptySettings(), operators: [""], tempAreas: [], profile: "panificio", modules: { lieviti: true, resi: true } };
+      return { labName: "Laboratorio", role: "operatore", isAdmin: false, accountName: "", settings: emptySettings(), operators: [""], tempAreas: [], profile: "panificio", modules: { lieviti: true, resi: true, richiami: true } };
     }
     const operators = membership.settings.operators.length > 0 ? membership.settings.operators : [membership.displayName];
     return {

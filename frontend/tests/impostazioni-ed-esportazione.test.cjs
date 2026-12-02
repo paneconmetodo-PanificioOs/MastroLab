@@ -8,13 +8,22 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log("  ok  ", 
   console.log("Impostazioni, profili e moduli");
   await t("laboratorio esistente senza impostazioni: moduli tutti attivi come prima", () => {
     const s = ls.parseSettings({ operators: ["Mario"], tempAreas: [{ area: "Cella", min: 0, max: 4 }] });
-    assert.deepStrictEqual(s.modules, { lieviti: true, resi: true }); assert.strictEqual(s.profile, "panificio");
+    assert.deepStrictEqual(s.modules, { lieviti: true, resi: true, richiami: true }); assert.strictEqual(s.profile, "panificio");
   });
   await t("profilo e moduli salvati vengono letti; valori strani tornano ai predefiniti", () => {
     const s = ls.parseSettings({ profile: "pasticceria", modules: { lieviti: false, resi: "boh" } });
-    assert.strictEqual(s.profile, "pasticceria"); assert.deepStrictEqual(s.modules, { lieviti: false, resi: true });
+    assert.strictEqual(s.profile, "pasticceria"); assert.deepStrictEqual(s.modules, { lieviti: false, resi: true, richiami: true });
     assert.strictEqual(ls.parseSettings({ profile: "xxx" }).profile, "panificio");
+    assert.strictEqual(ls.parseSettings({ modules: { richiami: false } }).modules.richiami, false);
+    for (const profile of Object.keys(ls.profileModules)) assert.strictEqual(ls.profileModules[profile].richiami, true);
     assert.deepStrictEqual(ls.parseSettings(null), ls.emptySettings());
+  });
+  await t("primo avvio: la scelta delle funzioni risulta fatta solo se salvata o se il laboratorio era già configurato", () => {
+    assert.strictEqual(ls.parseSettings({}).profileChosen, false);
+    assert.strictEqual(ls.parseSettings(null).profileChosen, false);
+    assert.strictEqual(ls.parseSettings({ profileChosen: true }).profileChosen, true);
+    assert.strictEqual(ls.parseSettings({ modules: { lieviti: true, resi: true } }).profileChosen, true);
+    assert.strictEqual(ls.parseSettings({ operators: ["Mario"] }).profileChosen, true);
   });
   await t("la pasticceria parte senza lievito madre, il panificio con", () => {
     assert.strictEqual(ls.profileModules.pasticceria.lieviti, false); assert.strictEqual(ls.profileModules.panificio.lieviti, true);

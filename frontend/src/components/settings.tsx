@@ -110,7 +110,7 @@ function ProfileSection() {
 
   const save = async (patch: { profile?: LabProfile; modules?: LabModules }) => {
     setBusy(true);
-    const result = await updateLab({ settings: patch });
+    const result = await updateLab({ settings: { ...patch, profileChosen: true } });
     setBusy(false);
     setFeedback(result.error ? { text: result.error, error: true } : { text: "Salvato.", error: false });
   };
@@ -118,6 +118,7 @@ function ProfileSection() {
   const toggles: { key: keyof LabModules; label: string; hint: string }[] = [
     { key: "lieviti", label: "Lievito madre e licoli", hint: "Rinfreschi, avvisi e schede nella produzione." },
     { key: "resi", label: "Resi e invenduto", hint: "Registro dell'invenduto e del recupero, in Controlli." },
+    { key: "richiami", label: "Richiami e ritiri", hint: "Dal lotto di una materia prima agli impasti coinvolti e alla comunicazione all'ASL." },
   ];
 
   return (
@@ -518,6 +519,7 @@ export function SyncIssuesCard() {
 
 export function SettingsScreen({ onLoadDemo, canLoadDemo }: { onLoadDemo: () => void; canLoadDemo: boolean }) {
   const { colors } = useTheme();
+  const lab = useLab();
   return (
     <View>
       <View style={{ marginBottom: 22 }}>
@@ -529,7 +531,7 @@ export function SettingsScreen({ onLoadDemo, canLoadDemo }: { onLoadDemo: () => 
       <ProfileSection />
       <OperatorsSection />
       <AreasSection />
-      <RecallProfileSection />
+      {lab.modules.richiami ? <RecallProfileSection /> : null}
       <TeamSection />
       <ExportSection />
       <SyncIssuesCard />
@@ -555,9 +557,11 @@ export function SetupChecklist({ recipesCount, onOpenSettings, onOpenRecipes }: 
   const { colors } = useTheme();
   const lab = useLab();
   const items = [
+    { key: "profile", label: "Scegli il tipo di laboratorio e le funzioni che ti servono", done: lab.settings.profileChosen, action: onOpenSettings },
     { key: "operators", label: "Aggiungi gli operatori che compaiono nelle registrazioni", done: lab.settings.operators.length > 0, action: onOpenSettings },
     { key: "areas", label: "Imposta celle e soglie di temperatura", done: lab.settings.tempAreas.length > 0, action: onOpenSettings },
     { key: "recipes", label: "Inserisci la prima ricetta", done: recipesCount > 0, action: onOpenRecipes },
+    ...(lab.modules.richiami ? [{ key: "recall", label: "Compila i dati per la comunicazione di richiamo (ragione sociale e ASL)", done: lab.settings.recall.businessName.trim().length > 0 && lab.settings.recall.aslName.trim().length > 0, action: onOpenSettings }] : []),
   ];
   if (!lab.isAdmin || items.every((item) => item.done)) return null;
   const doneCount = items.filter((item) => item.done).length;
