@@ -221,10 +221,10 @@ function ReturnForm({ recipes, operator, onClose, onSubmit }: { recipes: Recipe[
   </FormSheet>;
 }
 
-function TempForm({ operator, onClose, onSubmit }: { operator: string; onClose: () => void; onSubmit: Submit }) {
+function TempForm({ operator, initialArea, onClose, onSubmit }: { operator: string; initialArea?: string; onClose: () => void; onSubmit: Submit }) {
   const { colors } = useTheme();
   const { tempAreas } = useLab();
-  const [area, setArea] = useState(tempAreas[0]?.area ?? "");
+  const [area, setArea] = useState(tempAreas.some((item) => item.area === initialArea) ? (initialArea as string) : (tempAreas[0]?.area ?? ""));
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   useEffect(() => setError(""), [area, value]);
@@ -331,13 +331,13 @@ function SignedBy({ operator }: { operator: string }) {
   return <View style={[styles.signed, { backgroundColor: colors.brandTertiary }]}><Ionicons name="create-outline" size={16} color={colors.onBrandTertiary} /><Text style={{ color: colors.onBrandTertiary, fontSize: 12, fontWeight: "800", flex: 1 }}>Operatore dichiarato: {operator}</Text></View>;
 }
 
-export function MastroLabForms({ kind, recipes, operator, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; operator: string; onClose: () => void; onSubmit: Submit }) {
+export function MastroLabForms({ kind, recipes, operator, tempArea, onClose, onSubmit }: { kind: FormKind | null; recipes: Recipe[]; operator: string; tempArea?: string; onClose: () => void; onSubmit: Submit }) {
   if (kind === "feeding-licoli") return <FeedingForm starter="Licoli" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "feeding-madre") return <FeedingForm starter="Pasta Madre" operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "lot") return <LotForm operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "batch") return <BatchForm recipes={recipes} operator={operator} onClose={onClose} onSubmit={onSubmit} />;
   if (kind === "return") return <ReturnForm recipes={recipes} operator={operator} onClose={onClose} onSubmit={onSubmit} />;
-  if (kind === "temp") return <TempForm operator={operator} onClose={onClose} onSubmit={onSubmit} />;
+  if (kind === "temp") return <TempForm operator={operator} initialArea={tempArea} onClose={onClose} onSubmit={onSubmit} />;
   return null;
 }
 

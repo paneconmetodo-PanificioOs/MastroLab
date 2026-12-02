@@ -4,7 +4,7 @@ import type { AreaStatus } from "@/src/utils/haccp-status";
 import { expiryState } from "@/src/utils/stock";
 
 export type TodoTarget = "temp" | "haccp" | "production" | "feeding-licoli" | "feeding-madre";
-export type TodoItem = { id: string; icon: "thermometer-outline" | "alert-circle-outline" | "timer-outline" | "checkmark-done-outline" | "cube-outline" | "flask-outline"; text: string; urgent: boolean; target: TodoTarget };
+export type TodoItem = { id: string; icon: "thermometer-outline" | "alert-circle-outline" | "timer-outline" | "checkmark-done-outline" | "cube-outline" | "flask-outline"; text: string; urgent: boolean; target: TodoTarget; area?: string };
 
 const min = (ms: number) => Math.round(ms / 60000);
 
@@ -21,13 +21,13 @@ export function buildTodo(input: { areas: AreaStatus[]; batches: Batch[]; stock:
     const last: TempLog | undefined = area.last;
     if (area.state === "alarm" && last) {
       items.push(last.actions?.length
-        ? { id: `repeat-${area.area}`, icon: "thermometer-outline", text: `Ripetere il controllo: ${area.area} (ultimo ${String(last.value).replace(".", ",")} °C)`, urgent: false, target: "temp" }
+        ? { id: `repeat-${area.area}`, icon: "thermometer-outline", text: `Ripetere il controllo: ${area.area} (ultimo ${String(last.value).replace(".", ",")} °C)`, urgent: false, target: "temp", area: area.area }
         : { id: `action-${area.area}`, icon: "alert-circle-outline", text: `Azione correttiva da registrare: ${area.area} a ${String(last.value).replace(".", ",")} °C`, urgent: true, target: "haccp" });
     } else if (area.state === "missing") {
-      items.push({ id: `missing-${area.area}`, icon: "thermometer-outline", text: `Nessun controllo registrato: ${area.area}`, urgent: false, target: "temp" });
+      items.push({ id: `missing-${area.area}`, icon: "thermometer-outline", text: `Nessun controllo registrato: ${area.area}`, urgent: false, target: "temp", area: area.area });
     } else if (area.state === "late") {
       const hours = Math.floor(area.hoursSince ?? 0);
-      items.push({ id: `late-${area.area}`, icon: "thermometer-outline", text: `Controllo in ritardo: ${area.area} (ultimo ${hours} h fa, previsto ogni ${area.everyHours} h)`, urgent: true, target: "temp" });
+      items.push({ id: `late-${area.area}`, icon: "thermometer-outline", text: `Controllo in ritardo: ${area.area} (ultimo ${hours} h fa, previsto ogni ${area.everyHours} h)`, urgent: true, target: "temp", area: area.area });
     }
   }
 

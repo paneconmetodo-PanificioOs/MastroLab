@@ -12,6 +12,13 @@ const todo = (o = {}) => buildTodo({ areas: areaStatuses(areas, o.logs ?? [], NO
 const stock = (extra) => ({ id: "s1", name: "Farina tipo 0", qty: 50, unit: "kg", min: 10, lot: "F0-2611", expiry: "30/06/2027", ...extra });
 
 console.log("Controlli");
+t("ogni voce di temperatura porta la cella indicata (il modulo si apre su quella)", () => {
+  const items = todo({ logs: [log("Cella 1", 3, 8), log("Freezer", -20, 1)] });
+  const late = items.find((i) => i.id === "late-Cella 1"), missing = items.find((i) => i.id === "missing-Cella 2");
+  assert.strictEqual(late.area, "Cella 1"); assert.strictEqual(missing.area, "Cella 2");
+  const repeat = todo({ logs: [log("Cella 1", 9, 1, { actions: [{ text: "x", operator: "M", at: hoursAgo(0.5) }] }), log("Cella 2", 3, 1), log("Freezer", -20, 1)] })[0];
+  assert.strictEqual(repeat.area, "Cella 1");
+});
 t("controllo fuori soglia senza azione: voce urgente, la prima, verso i registri", () => {
   const items = todo({ logs: [log("Cella 1", 9, 1), log("Cella 2", 3, 1), log("Freezer", -20, 1)] });
   assert.strictEqual(items.length, 1); assert.ok(items[0].urgent); assert.ok(items[0].text.startsWith("Azione correttiva da registrare: Cella 1")); assert.strictEqual(items[0].target, "haccp");
