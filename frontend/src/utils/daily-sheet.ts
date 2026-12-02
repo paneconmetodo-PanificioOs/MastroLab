@@ -66,6 +66,24 @@ export function buildDailySheet(state: AppState, operator: string, day: Date = n
     }),
     temps: temps.map((log) => ({ area: log.area, value: formatTemp(log.value), range: formatRange(log.min, log.max), ok: tempOk(log), time: formatDateTime(log.at), operator: log.operator, action: (log.actions ?? []).map((item) => item.text).join("; "), correction: log.reason ? `Rettificato (era ${formatTemp(log.previousValue ?? NaN)}): ${log.reason}` : "" })),
     feedings: feedings.map((item) => ({ starter: starterOf(item) as StarterType, time: formatDateTime(item.at), ratio: item.ratio, temp: `${item.ambientTemp}°C${item.coreTemp !== undefined ? ` (cuore ${item.coreTemp}°C)` : ""}`, extra: starterOf(item) === "Licoli" ? (item.ph ? `pH ${item.ph.toLocaleString("it-IT")}` : "—") : item.binding ?? "—", peak: formatClock(feedingPeak(item).readyAt.toISOString()), operator: item.operator })),
+    // Tracciabilità interna: per ogni impasto del giorno, i lotti di materia prima scaricati dal magazzino.
+    ingredientLots: batches.flatMap((batch) => {
+      const label = `${batch.product} (${batch.quantity})`;
+      if (!batch.flourUsage?.length) return [{ batch: label, ingredient: "—", lot: "Scarico magazzino non ancora effettuato", expiry: "—", kg: "—", supplier: "—" }];
+      return batch.flourUsage.map((use) => {
+        const stock = use.stockId ? state.stock.find((item) => item.id === use.stockId) : undefined;
+        const source = [stock?.supplier, stock?.ddt ? `DDT ${stock.ddt}` : ""].filter(Boolean).join(" - ");
+        return { batch: label, ingredient: use.ingredient ?? use.name, lot: use.unmatched ? "Non collegato al magazzino" : (use.lot || "—"), expiry: use.expiry ?? stock?.expiry ?? "—", kg: `${use.kg.toLocaleString("it-IT", { maximumFractionDigits: 3 })} kg`, supplier: use.unmatched ? "—" : (source || "—") };
+      });
+    }),
+    // Merci ricevute nel giorno (un passo indietro nella filiera: chi ha fornito cosa, con quale lotto e documento).
+    receipts: state.stock.filter((item) => item.receivedAt && onDay(item.receivedAt, day)).sort((a, b) => byNewest({ at: a.receivedAt }, { at: b.receivedAt })).map((item) => ({
+      name: item.name, lot: item.lot || "—", expiry: item.expiry || "—",
+      qty: item.qtyReceived !== undefined ? `${item.qtyReceived.toLocaleString("it-IT", { maximumFractionDigits: 3 })} ${item.unit}` : "—",
+      supplier: item.supplier || "—", ddt: item.ddt || "—",
+      allergens: (item.allergens?.length ? item.allergens : item.allergen ? [item.allergen] : []).join(", ") || "—",
+      time: formatDateTime(item.receivedAt as string), operator: item.operator ?? "—",
+    })),
     notes: state.notes.filter((note) => onDay(note.at, day)).sort(byNewest),
     returns: state.returns.filter((item) => onDay(item.at, day)),
   };

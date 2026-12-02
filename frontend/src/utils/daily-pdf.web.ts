@@ -50,6 +50,8 @@ export async function exportDailyPdf(sheet: DailySheet): Promise<string> {
 
   section("Scaletta delle infornate", ["Ora", "Operatore", "Prodotto", "Quantità", "Fase"], sheet.schedule.map((r) => [r.time, r.oven, r.product, r.quantity, r.stage]));
   section("Riepilogo impasti", ["Prodotto", "Quantità", "Idratazione", "Farina scaricata", "Fase", "Quantità prodotta", "Operatore dichiarato"], sheet.doughs.map((d) => [d.product, d.quantity, d.hydration, d.flour, d.stage, d.produced, d.operator]));
+  section("Merci ricevute (lotti in ingresso)", ["Materia prima", "Lotto fornitore", "Scadenza", "Quantità ricevuta", "Fornitore", "DDT", "Allergeni", "Ricevuto il", "Operatore dichiarato"], sheet.receipts.map((r) => [r.name, r.lot, r.expiry, r.qty, r.supplier, r.ddt, r.allergens, r.time, r.operator]));
+  section("Lotti di materie prime usati negli impasti", ["Impasto", "Ingrediente", "Lotto fornitore", "Scadenza", "Quantità scaricata", "Fornitore / DDT"], sheet.ingredientLots.map((l) => [l.batch, l.ingredient, l.lot, l.expiry, l.kg, l.supplier]));
   section("Registro temperature HACCP", ["Area", "Rilevato", "Intervallo", "Esito", "Data/Ora", "Operatore dichiarato", "Azione correttiva", "Rettifica"], sheet.temps.map((t) => [t.area, t.value, t.range, t.ok ? "Conforme" : "NON CONFORME", t.time, t.operator, t.action || (t.ok ? "" : "da registrare"), t.correction]), 3);
   section("Rinfreschi lievito madre", ["Lievito", "Data/Ora", "Rapporto", "Temperatura", "pH / Trattamento", "Picco", "Operatore dichiarato"], sheet.feedings.map((f) => [f.starter, f.time, f.ratio, f.temp, f.extra, f.peak, f.operator]));
   section("Passaggio consegne", ["Ora", "Turno", "Priorità", "Nota", "Operatore dichiarato"], sheet.notes.map((n) => [n.time, n.shift, n.priority, n.text, n.operator ?? "—"]));
@@ -61,7 +63,8 @@ export async function exportDailyPdf(sheet: DailySheet): Promise<string> {
   doc.setTextColor(...GREY).setFont("helvetica", "normal").setFontSize(8).text("Visto del responsabile (a mano, secondo le procedure del laboratorio)", left, y + 4);
   doc.text(`Generato il ${sheet.printedAt} - Conservare secondo le procedure del laboratorio`, left, 287);
 
-  const fileName = `foglio-lavoro-${sheet.fileDate}.pdf`;
+  // La data viene per prima: i file in cartella si ordinano in ordine cronologico.
+  const fileName = `${sheet.fileDate}-foglio-lavoro.pdf`;
   doc.save(fileName);
   return fileName;
 }

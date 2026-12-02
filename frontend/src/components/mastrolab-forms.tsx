@@ -153,7 +153,7 @@ function LotForm({ operator, onClose, onSubmit }: { operator: string; onClose: (
     const minimum = min.trim() ? parseNum(min) : 0;
     if (Number.isNaN(minimum) || minimum < 0) return setError("La scorta minima deve essere un numero positivo.");
     const expiryLabel = date.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
-    onSubmit((current) => ({ ...current, stock: [{ id: uid("s"), name: name.trim(), lot: lot.trim().toUpperCase(), expiry: expiryLabel, qty: quantity, unit, min: minimum, ...(allergens.length > 0 ? { allergens } : {}), ...(supplier.trim() ? { supplier: supplier.trim() } : {}), ...(ddt.trim() ? { ddt: ddt.trim() } : {}), receivedAt: new Date().toISOString(), operator }, ...current.stock] }));
+    onSubmit((current) => ({ ...current, stock: [{ id: uid("s"), name: name.trim(), lot: lot.trim().toUpperCase(), expiry: expiryLabel, qty: quantity, qtyReceived: quantity, unit, min: minimum, ...(allergens.length > 0 ? { allergens } : {}), ...(supplier.trim() ? { supplier: supplier.trim() } : {}), ...(ddt.trim() ? { ddt: ddt.trim() } : {}), receivedAt: new Date().toISOString(), operator }, ...current.stock] }));
     onClose();
   };
   return <FormSheet testID="lot-form" eyebrow="MAGAZZINO · REGISTRO HACCP" title="Nuovo lotto materia prima" error={error} submitLabel="Registra lotto" onClose={onClose} onSubmit={save}>

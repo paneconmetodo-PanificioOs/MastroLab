@@ -81,6 +81,38 @@ const log = { id: "t-1", area: "Cella 1", value: 9, min: 0, max: 5, at: new Date
     assert.strictEqual(daily.buildDailySheet(state, "Mario").temps[0].correction, "");
   });
 
+  console.log("Foglio di lavoro e PDF: lotti delle materie prime");
+  await t("il foglio riporta lotti, scadenza, fornitore e DDT delle materie prime scaricate", async () => {
+    const now = new Date().toISOString();
+    const state = { ...data.emptyState(),
+      stock: [{ id: "s-1", name: "Farina Tipo 0", qty: 80, unit: "kg", min: 10, lot: "F0-A", expiry: "30/06/2027", receivedAt: now, operator: "Mario", supplier: "Molino Rossi", ddt: "1234", qtyReceived: 100, allergens: ["GLUTINE"] }],
+      batches: [{ id: "b-1", product: "Pane", quantity: "24 filoni", stage: "In Puntata", createdAt: now, flourUsage: [
+        { stockId: "s-1", name: "Farina Tipo 0", lot: "F0-A", kg: 20, expiry: "30/06/2027", ingredient: "Farina" },
+        { stockId: "", name: "Sale", lot: "non collegato", kg: 0.4, unmatched: true, ingredient: "Sale" } ] }] };
+    const sheet = daily.buildDailySheet(state, "Mario");
+    assert.strictEqual(sheet.ingredientLots.length, 2);
+    const flour = sheet.ingredientLots[0];
+    assert.strictEqual(flour.lot, "F0-A");
+    assert.strictEqual(flour.expiry, "30/06/2027");
+    assert.ok(/Molino Rossi/.test(flour.supplier) && /1234/.test(flour.supplier));
+    assert.ok(/non collegato/i.test(sheet.ingredientLots[1].lot));
+    assert.strictEqual(sheet.receipts.length, 1);
+    assert.ok(/100/.test(sheet.receipts[0].qty) && sheet.receipts[0].allergens === "GLUTINE" && sheet.receipts[0].ddt === "1234");
+  });
+  await t("un impasto senza scarico lo dice, e le merci ricevute altri giorni non compaiono", async () => {
+    const now = new Date().toISOString();
+    const state = { ...data.emptyState(),
+      stock: [{ id: "s-2", name: "Sale", qty: 5, unit: "kg", min: 1, lot: "S-1", expiry: "31/12/2027", receivedAt: new Date(Date.now() - 3 * 86400000).toISOString() }],
+      batches: [{ id: "b-2", product: "Pane", quantity: "10 kg", stage: "Da Impastare", createdAt: now }] };
+    const sheet = daily.buildDailySheet(state, "Mario");
+    assert.strictEqual(sheet.receipts.length, 0);
+    assert.ok(/non ancora effettuato/.test(sheet.ingredientLots[0].lot));
+  });
+  await t("il nome del file inizia con la data (ordine cronologico)", async () => {
+    const sheet = daily.buildDailySheet(data.emptyState(), "Mario");
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(sheet.fileDate));
+  });
+
   console.log(`\n${pass} superati, ${fail} falliti`);
   process.exit(fail ? 1 : 0);
 })();
