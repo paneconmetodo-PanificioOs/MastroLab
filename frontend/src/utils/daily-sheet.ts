@@ -1,4 +1,4 @@
-import { analyzeRecipe } from "@/src/utils/recipe-math";
+import { analyzeRecipe, isFlourName } from "@/src/utils/recipe-math";
 import { AppState, currentShift, feedingPeak, formatClock, formatDateTime, formatRange, formatTemp, ProductionStage, starterOf, StarterType, TempLog } from "@/src/mastrolab-data";
 import { dayKey, estimateBakeTime, onDay } from "@/src/utils/lab-automation";
 
@@ -59,7 +59,8 @@ export function buildDailySheet(state: AppState, operator: string, day: Date = n
     schedule: isToday ? bakeSchedule(state) : [],
     doughs: batches.map((batch) => {
       const recipe = state.recipes.find((item) => item.id === batch.recipeId);
-      const flour = (batch.flourUsage ?? []).filter((item) => !item.unmatched).reduce((sum, item) => sum + item.kg, 0);
+      // «Farina scaricata»: solo farine e semole (lo scarico comprende anche sale, lievito e altri ingredienti).
+      const flour = (batch.flourUsage ?? []).filter((item) => !item.unmatched && isFlourName(item.ingredient ?? item.name)).reduce((sum, item) => sum + item.kg, 0);
       const hydration = batch.recipeSnapshot ? analyzeRecipe(batch.recipeSnapshot.ingredients).hydration : recipe?.hydration;
       return { product: batch.product, quantity: batch.quantity, stage: batch.stage, hydration: hydration !== undefined ? `${hydration}%` : "—", flour: flour > 0 ? `${flour.toLocaleString("it-IT")} kg` : "—", operator: batch.operator ?? "—", produced: batch.closedAt ? `${(batch.producedQty ?? 0).toLocaleString("it-IT")} ${batch.producedUnit ?? ""}${batch.wasteKg ? ` · scarti ${batch.wasteKg.toLocaleString("it-IT")} kg` : ""}`.trim() : "non chiuso" };
     }),
