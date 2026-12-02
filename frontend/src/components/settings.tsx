@@ -485,7 +485,7 @@ export function SettingsScreen({ onLoadDemo, canLoadDemo }: { onLoadDemo: () => 
 
 const styles = StyleSheet.create({
   input: { minHeight: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 14, minWidth: 80 },
-  inline: { flexDirection: "row", gap: 8, alignItems: "center" },
+  inline: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
   button: { minHeight: 46, borderRadius: 11, borderWidth: 1, paddingHorizontal: 14, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", alignSelf: "flex-start" },
   row: { minHeight: 52, borderBottomWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
