@@ -140,7 +140,7 @@ di aver avviato in data {{data}} la procedura di ritiro/richiamo prevista dall'a
 - Prodotto/materia prima: {{prodotto}}
 - Lotto: {{lotto}}   Scadenza/TMC: {{scadenza}}
 - Fornitore: {{fornitore}}   Documento di trasporto: {{ddt}}
-- Quantità ricevuta: {{quantita_ricevuta}}   Giacenza residua bloccata: {{quantita_residua}}
+- Quantità ricevuta: {{quantita_ricevuta}}   Giacenza residua a magazzino all'apertura del richiamo: {{quantita_residua}}
 
 Motivo: {{pericolo}}. {{motivo}}
 Origine della segnalazione: {{riferimento_allerta}}
