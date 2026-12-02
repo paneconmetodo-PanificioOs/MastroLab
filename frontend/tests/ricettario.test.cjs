@@ -51,4 +51,15 @@ t("nome della copia: «(copia)», poi «(copia 2)»", () => {
   assert.strictEqual(rm.copyName("Pane", ["Pane", "Pane (copia)"]), "Pane (copia 2)");
   assert.strictEqual(rm.copyName("Pane (copia)", ["Pane", "Pane (copia)"]), "Pane (copia 2)");
 });
+t("flourKgUsed somma solo farine e semole, non sale e lievito", () => {
+  const usage = [
+    { kg: 5, name: "Farina 0", ingredient: "Farina 0" },
+    { kg: 0.5, name: "Semola rimacinata", ingredient: "Semola rimacinata" },
+    { kg: 0.1, name: "Sale", ingredient: "Sale" },
+    { kg: 0.03, name: "Lievito", ingredient: "Lievito" },
+    { kg: 9, name: "Farina", ingredient: "Farina", unmatched: true },
+  ];
+  assert.strictEqual(Math.round(rm.flourKgUsed(usage) * 1000) / 1000, 5.5);
+  assert.strictEqual(rm.flourKgUsed(undefined), 0);
+});
 console.log(`\n${pass} superati, ${fail} falliti`); process.exit(fail ? 1 : 0);
