@@ -31,17 +31,17 @@ Non facciamo profilazione né decisioni automatizzate e non usiamo i dati per pu
 ## 4. A chi sono comunicati
 Solo a fornitori che ci aiutano a erogare il servizio, nominati responsabili:
 - **Supabase** (database e autenticazione), dati ospitati a **Francoforte (UE)**;
-- **GitHub** (pubblicazione dell'app e conservazione di backup **cifrati**, con chiave non in possesso di GitHub);
+- **GitHub** (pubblicazione dell'app; `[backup cifrati in repository privato, quando attivi: la chiave di cifratura privata è custodita dal titolare del servizio]`);
 - `[fornitori futuri: email, incassi, assistenza]`.
 
 Non vendiamo i dati. I dati di un laboratorio sono separati da quelli degli altri e non sono visibili ad altri clienti.
 
 ## 5. Trasferimenti extra UE
-L'infrastruttura di GitHub può comportare un trasferimento negli Stati Uniti dei soli backup cifrati. Il trasferimento si basa su `[decisione di adeguatezza / clausole contrattuali tipo, da verificare]`.
+L'infrastruttura di GitHub e di Supabase (società con sede fuori UE e fornitori fuori UE) può comportare trasferimenti fuori UE. Il trasferimento si basa su `[decisione di adeguatezza / clausole contrattuali tipo, da verificare]`.
 
 ## 6. Per quanto tempo
 - Dati dell'account e di lavoro: per la durata del contratto, poi esportazione e cancellazione entro `[60]` giorni dalla cessazione, salvo obblighi di legge.
-- Backup cifrati: 30 giorni di rotazione.
+- Backup: `[da definire con il piano Pro di Supabase e la copia cifrata privata]`.
 - Dati fiscali: 10 anni.
 - Le registrazioni HACCP non sono modificabili durante il rapporto; il laboratorio decide per quanto tempo conservarle secondo il proprio piano.
 
@@ -49,4 +49,4 @@ L'infrastruttura di GitHub può comportare un trasferimento negli Stati Uniti de
 Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento (artt. 15–22 GDPR) scrivendo a `[email]`. Puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).
 
 ## 8. Strumenti sul dispositivo
-L'app memorizza sul dispositivo la sessione di accesso e alcune preferenze, e (sui telefoni) usa l'archivio protetto del sistema. Sono strumenti **tecnici necessari** al funzionamento e non usiamo cookie di profilazione né strumenti di analisi di terzi: per questo non serve un banner di consenso.
+L'app memorizza sul dispositivo la sessione di accesso e alcune preferenze, nell'archiviazione locale del browser (non cifrata): sui dispositivi condivisi è necessario uscire dall'account a fine turno. Sono strumenti **tecnici necessari** al funzionamento e non usiamo cookie di profilazione né strumenti di analisi di terzi: per questo non serve un banner di consenso.

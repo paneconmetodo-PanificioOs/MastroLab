@@ -11,7 +11,9 @@ Cosa va salvato e come si riparte se qualcosa va storto. **Prima del primo clien
 | Utenti e password | Supabase Authentication | Fanno parte del backup del database (schema `auth`) |
 
 ## Backup automatico (piano gratuito)
-Finché si resta sul piano gratuito, una procedura di GitHub (`.github/workflows/backup.yml`) copia **ogni notte** l'intero database (schemi `public` e `auth`: dati dei clienti e utenti), cifra il file con AES-256 e lo conserva per **30 giorni** tra gli «Artifacts» del lavoro. Il repository è pubblico: per questo il file viene cifrato **prima** di essere salvato, e senza la frase segreta non si apre. Non sono salvate le sessioni di accesso attive.
+> **Aggiornamento 10/12/2026:** la copia notturna su GitHub è **disattivata** e i file già salvati sono stati **cancellati**: il repository era pubblico e gli «Artifacts» erano scaricabili da qualsiasi utente GitHub. Il nuovo backup sarà quello del piano Pro di Supabase più una copia cifrata con chiave pubblica in un repository **privato** (chiave privata solo presso il titolare, in due copie offline). Fino ad allora **non esiste un backup esterno**. Il testo sotto descrive il vecchio meccanismo.
+
+Finché si resta sul piano gratuito, una procedura di GitHub (`.github/workflows/backup.yml`) copiava **ogni notte** l'intero database (schemi `public` e `auth`: dati dei clienti e utenti), cifra il file con AES-256 e lo conserva per **30 giorni** tra gli «Artifacts» del lavoro. Il repository è pubblico: per questo il file viene cifrato **prima** di essere salvato, e senza la frase segreta non si apre. Non sono salvate le sessioni di accesso attive.
 
 **Attivazione (una volta sola):**
 1. Supabase → pulsante «Connect» → scheda «Session pooler» (non «Direct connection»: i server di GitHub usano IPv4) → copia la stringa e sostituisci `[YOUR-PASSWORD]` con la password del database (Project Settings → Database → Reset database password, se non la ricordi).

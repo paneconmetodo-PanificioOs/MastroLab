@@ -182,6 +182,25 @@ function SyncBadge({ status }: { status: SyncStatus }) {
   </View>;
 }
 
+/** Stato della prova gratuita o dell'abbonamento: quando è scaduto i dati si leggono ma non si scrivono. */
+function PlanNotice() {
+  const { colors } = useTheme();
+  const { membership } = useAuth();
+  if (!membership?.planStatus) return null;
+  const until = membership.activeUntil ? new Date(membership.activeUntil) : null;
+  const expired = membership.planStatus === "sospeso" || (until !== null && until.getTime() <= Date.now());
+  if (expired) {
+    return <View testID="plan-expired" style={{ backgroundColor: colors.error, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6 }}>
+      <Text style={{ color: colors.onError, fontSize: 12, fontWeight: "800" }}>Prova o abbonamento scaduto: i dati restano consultabili ed esportabili, ma non si possono aggiungere registrazioni. Per riattivarlo scrivi a Pane con Metodo (@paneconmetodo).</Text>
+    </View>;
+  }
+  if (membership.planStatus === "prova" && until) {
+    const days = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 86400000));
+    return <Text testID="plan-trial" style={{ color: colors.muted, fontSize: 11, fontWeight: "700", marginTop: 4 }}>Prova gratuita · scade il {until.toLocaleDateString("it-IT", { day: "2-digit", month: "short" })} ({days} {days === 1 ? "giorno" : "giorni"})</Text>;
+  }
+  return null;
+}
+
 function Header({ labName, sync, operator, onOperator, operators, onGuide }: { labName: string; sync: SyncStatus; operator: string; onOperator: (value: string) => void; operators: string[]; onGuide: () => void }) {
   const { colors } = useTheme();
   const { signOut } = useAuth();
@@ -198,6 +217,7 @@ function Header({ labName, sync, operator, onOperator, operators, onGuide }: { l
         </View>
       </View>
     </View>
+    <PlanNotice />
     <OperatorSelector operator={operator} onOperator={onOperator} operators={operators} />
   </View>;
 }

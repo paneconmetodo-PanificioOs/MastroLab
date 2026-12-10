@@ -7,7 +7,7 @@ import { startedInRecovery, supabase, supabaseConfigured } from "@/src/utils/sup
 import { setSyncTenant } from "@/src/utils/sync";
 
 export type Role = "admin" | "capoturno" | "operatore";
-export type Membership = { tenantId: string; tenantName: string; role: Role; displayName: string; settings: LabSettings };
+export type Membership = { tenantId: string; tenantName: string; role: Role; displayName: string; settings: LabSettings; planStatus?: string; activeUntil?: string | null };
 export type AuthStatus = "loading" | "signedOut" | "needsTenant" | "ready" | "recovery" | "error";
 
 type AuthResult = { error: string | null; info?: string };
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const { data, error } = await supabase
       .from("members")
-      .select("tenant_id, role, display_name, tenants(name, settings)")
+      .select("tenant_id, role, display_name, tenants(name, settings, plan_status, active_until)")
       .eq("user_id", current.user.id)
       .limit(1);
     if (error) {
@@ -82,6 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       role: row.role,
       displayName: row.display_name,
       settings: tenantRel ? parseSettings(tenantRel.settings) : emptySettings(),
+      planStatus: typeof tenantRel?.plan_status === "string" ? tenantRel.plan_status : undefined,
+      activeUntil: typeof tenantRel?.active_until === "string" ? tenantRel.active_until : null,
     };
     setSyncTenant(next.tenantId); // prima di "ready": l'app parte già con il laboratorio giusto
     setMembership(next);
