@@ -35,7 +35,7 @@ export function friendlyError(message: string): string {
   if (text.includes("invalid login credentials")) return "Email o password non corrette.";
   if (text.includes("email not confirmed")) return "Conferma prima l'indirizzo email dal messaggio che ti abbiamo inviato.";
   if (text.includes("already registered")) return "Esiste già un account con questa email: prova ad accedere.";
-  if (text.includes("password should be at least")) return "La password deve avere almeno 6 caratteri.";
+  if (text.includes("password should be at least")) return "La password deve avere almeno 12 caratteri.";
   if (text.includes("should be different from the old password")) return "La nuova password deve essere diversa dalla precedente.";
   if (text.includes("auth session missing")) return "Il link è scaduto: richiedi un nuovo messaggio dalla schermata di accesso.";
   if (text.includes("rate limit")) return "Troppi tentativi ravvicinati: riprova tra qualche minuto.";

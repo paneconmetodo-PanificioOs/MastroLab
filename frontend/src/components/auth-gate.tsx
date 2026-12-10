@@ -88,7 +88,7 @@ function LoginScreen() {
     setInfo(null);
     if (!email.includes("@")) return setError("Inserisci un'email valida.");
     if (mode === "login" && password.length === 0) return setError("Inserisci la password.");
-    if (mode === "signup" && password.length < 8) return setError("La password deve avere almeno 8 caratteri.");
+    if (mode === "signup" && password.length < 12) return setError("La password deve avere almeno 12 caratteri.");
     setBusy(true);
     const result = mode === "reset" ? await resetPassword(email) : mode === "login" ? await signIn(email, password) : await signUp(email, password);
     setBusy(false);
@@ -135,7 +135,7 @@ function NewPasswordScreen() {
 
   const submit = async () => {
     setError(null);
-    if (password.length < 8) return setError("La password deve avere almeno 8 caratteri.");
+    if (password.length < 12) return setError("La password deve avere almeno 12 caratteri.");
     if (password !== confirm) return setError("Le due password non coincidono.");
     setBusy(true);
     const result = await setNewPassword(password);
