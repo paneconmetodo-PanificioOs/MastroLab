@@ -42,8 +42,7 @@
       "expo-sharing"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/MastroLab"
+      "typedRoutes": true
     }
   }
 }

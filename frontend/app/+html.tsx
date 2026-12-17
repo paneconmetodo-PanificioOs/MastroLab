@@ -7,13 +7,14 @@ export default function Root({ children }: PropsWithChildren) {
     <html lang="it" style={{ height: "100%" }}>
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: "(function(){var p=location.pathname;if(p.indexOf('/MastroLab')===0){location.replace((p.replace(/^\\/MastroLab/,'')||'/')+location.search+location.hash);}})();" }} />
         <title>MastroLab · Gestionale per laboratori alimentari</title>
         <meta name="description" content="Un'unica piattaforma per ricette, produzione, magazzino, tracciabilità e sicurezza alimentare. Il tuo laboratorio. Tutto sotto controllo." />
         <meta name="theme-color" content="#F59E0B" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#14171C" media="(prefers-color-scheme: dark)" />
         <meta name="color-scheme" content="light dark" />
-        <link rel="manifest" href="/MastroLab/manifest.json" />
-        <link rel="apple-touch-icon" href="/MastroLab/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="MastroLab" />
