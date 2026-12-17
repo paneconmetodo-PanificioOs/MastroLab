@@ -37,13 +37,13 @@ jobs:
       - name: Prova di avvio in un browser (pagina di accesso)
         run: |
           echo "--- index.html ---"; cat dist/index.html | head -c 3000; echo
-          mkdir -p /tmp/site/MastroLab && cp -r dist/. /tmp/site/MastroLab/
+          mkdir -p /tmp/site && cp -r dist/. /tmp/site/
           (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 2
           for scheme in light dark; do
             google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=15000 \
               --blink-settings=preferredColorScheme=$([ $scheme = dark ] && echo 1 || echo 0) \
-              --dump-dom http://localhost:8123/MastroLab/ > /tmp/dom-$scheme.html 2>/dev/null || true
+              --dump-dom http://localhost:8123/ > /tmp/dom-$scheme.html 2>/dev/null || true
             echo "--- $scheme: byte $(wc -c < /tmp/dom-$scheme.html) ---"
             grep -o 'un prodotto di @paneconmetodo' /tmp/dom-$scheme.html | head -1
           done
