@@ -97,7 +97,7 @@ function LoginScreen() {
   };
 
   const titles = { login: "Accedi al laboratorio", signup: "Crea il tuo account", reset: "Recupera la password" };
-  const subtitles = { login: "Entra con le credenziali del tuo laboratorio.", signup: "Al passo dopo scegli: registrare il tuo laboratorio oppure entrare in uno esistente con il codice di invito.", reset: "Ti inviamo un'email con il link per sceglierne una nuova." };
+  const subtitles = { login: "Entra con le credenziali del tuo laboratorio.", signup: "Al passo dopo scegli: registrare il tuo laboratorio, con 7 giorni di prova gratuita, oppure entrare in uno esistente con il codice di invito.", reset: "Ti inviamo un'email con il link per sceglierne una nuova." };
 
   return (
     <Shell title={titles[mode]} subtitle={subtitles[mode]}>
@@ -187,7 +187,7 @@ function CreateTenantScreen() {
   return (
     <Shell
       title={mode === "create" ? "Registra il tuo laboratorio" : "Entra nel laboratorio"}
-      subtitle={mode === "create" ? "Sarai l'amministratore: potrai poi invitare colleghi e impostare operatori, celle e ricette." : "Usa il codice che ti ha dato l'amministratore del laboratorio."}
+      subtitle={mode === "create" ? "Sarai l'amministratore: potrai poi invitare colleghi e impostare operatori, celle e ricette. La prova gratuita di 7 giorni parte subito, senza carta di pagamento." : "Usa il codice che ti ha dato l'amministratore del laboratorio."}
     >
       <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
         {(["create", "join"] as const).map((value) => {
