@@ -1,0 +1,36 @@
+name: Mantieni attivo Supabase
+
+# Sul piano gratuito Supabase mette in pausa il progetto dopo circa 7 giorni
+# senza attività. Questo controllo interroga il database ogni 3 giorni
+# così MastroLab resta sempre raggiungibile. Non modifica nessun dato.
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # ogni 3 giorni alle 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      # Chiave "publishable": pubblica per progetto, già usata nella build dell'app.
+      SUPABASE_URL: https://ttpqvheymzmnlxapmnbc.supabase.co
+      SUPABASE_KEY: sb_publishable_HHnbWEUpwJEgZkKBN9U2dA_jY93iDyv
+    steps:
+      - name: Interroga il database (sola lettura)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/")
+          echo "REST: $code"
+          health=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/auth/v1/health")
+          echo "Auth: $health"
+          if [ "$health" != "200" ]; then
+            echo "::error::Supabase non risponde (auth $health): controlla se il progetto è in pausa."
+            exit 1
+          fi
